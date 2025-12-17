@@ -1,0 +1,33 @@
+# Virtual environment
+.venv/
+venv/
+ml_nhnes/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VSCode
+.vscode/
+
+# Data (optional: ignore heavy data, keep annotations/code in repo)
+data/raw/
+data/processed/nhanes_data_dictionary.csv
+data/processed/nhanes_merged.csv
+
+# Temporary files
+notebooks/copy.ipynb
+
+
+# Model weights / checkpoints
+models/weights/
+checkpoints/
+
+# OS junk
+.DS_Store
+Thumbs.db
