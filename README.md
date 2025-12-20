@@ -77,3 +77,161 @@ An example of a simplified transaction is shown below:
 
 ```text
 {age_senior, obese, high_glucose, high_HbA1c, high_bp}
+```
+
+---
+
+### 3. Methodology
+
+### 3.1 Data Preprocessing
+
+This study begins by preparing an integrated, analysis-ready NHANES dataset suitable for exploratory pattern discovery and association rule mining. The preprocessing pipeline follows a structured sequence:
+
+1. **Data loading and initial inspection**  
+   The merged NHANES dataset is loaded from a consolidated CSV, and summary statistics (`describe()`) and schema information (`info()`) are examined to validate data types and identify missingness patterns.
+
+2. **Cohort filtering and target flag creation**  
+   Participants are filtered to include only valid self-reported diabetes diagnosis responses (`DIQ010 ∈ {1,2}`), and a binary indicator is created:
+   - `diabetes = 1` if `DIQ010 = 1`
+   - `diabetes = 0` if `DIQ010 = 2`  
+   The dataset is then restricted to **adults** (`RIDAGEYR ≥ 18`).
+
+3. **Feature selection (glycemic core + supporting clinical variables)**  
+   The analysis retains a focused set of clinically relevant variables spanning demographics, anthropometrics, blood pressure, and laboratory biomarkers (e.g., HbA1c, glucose, lipids). This step reduces noise and improves interpretability.
+
+4. **Missing data handling**  
+   Missingness is quantified using per-column null counts. To preserve clinical validity in downstream rule mining, records with missing glycemic core measurements are removed:
+   - `dropna(subset=["LBXGH", "LBXGLU"])`  
+   This ensures that transactions involving glycemic indicators are based on observed measurements.
+
+5. **Blood pressure aggregation**  
+   To reduce measurement variability, systolic and diastolic blood pressure are averaged across up to three recorded readings:
+   - `sys_bp_mean = mean(BPXOSY1, BPXOSY2, BPXOSY3)`
+   - `dia_bp_mean = mean(BPXODI1, BPXODI2, BPXODI3)`  
+   Raw BP readings are dropped after aggregation.
+
+6. **Categorical encoding**  
+   Gender (`RIAGENDR`) is mapped to readable categories and then one-hot encoded. Race/ethnicity (`RIDRETH3`) is also one-hot encoded using `pd.get_dummies(..., drop_first=True)` to prevent multicollinearity in encoded categories.
+
+7. **Feature engineering: clinical indicator variables**  
+   Clinically meaningful binary indicators are generated using standard thresholds to support transaction-style rule mining, including:
+   - `high_ba1c`: HbA1c ≥ 6.5  
+   - `high_glucose`: Glucose ≥ 126  
+   - `high_trig`: Triglycerides ≥ 150  
+   - `low_hdl`: HDL < 40  
+   - `high_bp`: systolic ≥ 130 or diastolic ≥ 80  
+   - `obese`: BMI ≥ 30  
+   Additional contextual indicators are included:
+   - Age bins: `age_young_adult` (18–39), `age_middle_aged` (40–59), `age_senior` (60+)  
+   - `healthy_bmi`: BMI 18.5–24.9  
+   - `normal_Hba1c`: HbA1c < 5.7  
+
+These steps produce a cleaned dataset and a set of binary clinical indicators that can be interpreted as items in association rule mining.
+
+---
+
+### 3.2 Exploratory Data Analysis
+
+Exploratory data analysis (EDA) is performed to validate distributional behavior, check for expected clinical patterns, and inform downstream discretization and rule-mining thresholds. The EDA includes:
+
+- **Univariate distributions** of key measures such as age, HbA1c, glucose, BMI, lipid biomarkers, and averaged blood pressure using histogram-based visualizations.
+- **Clinical threshold referencing** in glycemic visualizations (e.g., HbA1c ≥ 6.5 and glucose ≥ 126) to contextualize risk tails in the population.
+- **Correlation analysis** using heatmaps:
+  - A correlation heatmap of continuous clinical variables to identify linear dependencies and co-movements.
+  - A correlation heatmap of binary health indicators to identify co-activation patterns among engineered risk flags.
+
+This EDA step serves as a quality check to ensure the dataset aligns with expected population-level metabolic behavior before association mining.
+
+---
+
+### 3.3 Apriori Algorithm Implementation
+
+To discover co-occurring metabolic profiles, association rule mining is conducted using the Apriori algorithm.
+
+1. **Transaction construction**  
+   A transaction matrix is formed using the engineered binary indicator variables. Each row represents a participant, and each column represents the presence (1/True) or absence (0/False) of a clinical condition (e.g., `obese`, `high_glucose`, `high_ba1c`).
+
+2. **Frequent itemset mining (Apriori)**  
+   The Apriori algorithm is applied to the boolean transaction matrix with:
+   - `min_support = 0.05`
+   - `max_len = 3`  
+   This configuration focuses on commonly occurring patterns and limits itemset complexity to improve interpretability.
+
+3. **Association rule generation**  
+   Rules are derived from frequent itemsets using:
+   - `metric = "lift"`
+   - `min_threshold = 1.0`  
+   Rules are then sorted by lift and confidence, and “strong rules” are retained using conservative filters:
+   - `confidence ≥ 0.60`
+   - `support ≥ 0.05`
+
+4. **Rule pruning (redundancy removal)**  
+   To reduce redundant rules, pruning is applied such that a rule is removed if there exists a rule with a **subset antecedent**, the **same consequent**, and **greater or equal lift**. This step helps surface the most informative, non-duplicative associations.
+
+5. **Targeted rule focus (glycemic outcomes)**  
+   For interpretability, a targeted subset of rules is extracted where the consequent includes glycemic risk outcomes such as `high_ba1c` or `high_glucose`.
+
+6. **Network visualization of rule relationships**  
+   Strong rules are visualized as a directed network graph:
+   - Nodes represent health indicators.
+   - Directed edges represent rules (Antecedent → Consequent).
+   - Edge thickness encodes lift (association strength).
+   - Edge color encodes confidence (rule reliability).  
+   This provides an intuitive view of “hub” risks and clustered metabolic profiles.
+
+---
+
+### 3.4 Evaluation Metrics
+
+Because this project emphasizes **pattern discovery** rather than prediction, evaluation focuses on standard association rule metrics. Each rule is interpreted using:
+
+- **Support**: proportion of participants where both antecedent and consequent occur.  
+  Indicates how prevalent the pattern is in the population.
+
+- **Confidence**: conditional probability of the consequent given the antecedent.  
+  Measures the reliability of the rule.
+
+- **Lift**: ratio of observed co-occurrence to expected co-occurrence under independence.  
+  Lift > 1 indicates a positive association; higher values indicate stronger-than-chance co-occurrence.
+
+- **Leverage**: absolute difference between observed and expected co-occurrence.  
+  Helps identify rules with meaningful deviation from independence in absolute terms.
+
+- **Conviction**: measures the degree of implication and penalizes frequent consequents.  
+  Higher conviction suggests stronger directional dependency.
+
+In addition to tabular rule metrics, interpretability is supported through:
+- **Rule pruning** to reduce redundancy
+- **Network-based summaries** to identify dominant hubs and clustered risk profiles
+
+
+## Results and Discussion
+
+### 4.1 Top Association Rules
+
+The association rule mining process produced a set of high-confidence and high-lift rules that reveal meaningful co-occurring metabolic risk patterns in the NHANES 2021–2023 population. After applying conservative filtering thresholds (support ≥ 0.05, confidence ≥ 0.60, lift > 1.0) and pruning redundant rules, a smaller subset of dominant associations emerged.
+
+The strongest rules are centered on glycemic indicators, particularly the interaction between elevated fasting glucose, obesity, and HbA1c. One of the most prominent patterns is the co-occurrence of high glucose and obesity leading to elevated HbA1c, exhibiting both high confidence and exceptionally high lift (>6). This “triple-threat” metabolic profile appears consistently across the dataset and represents a clinically intuitive high-risk cluster.
+
+Bidirectional associations between high glucose and high HbA1c also rank among the top rules, indicating a tightly coupled glycemic relationship rather than isolated risk factors. Age-related rules further show that senior age groups are more frequently associated with adverse glycemic profiles, while younger adults with healthy BMI are strongly associated with normal HbA1c levels. These findings reinforce the presence of distinct risk and protective metabolic clusters within the population.
+
+### 4.2 Key Visualizations
+
+Several visualizations were used to support interpretation of the discovered association rules:
+
+- __Distribution plots__ of HbA1c, fasting glucose, BMI, lipid markers, and averaged blood pressure confirm expected population-level patterns, including right-skewed risk tails beyond clinical thresholds.
+
+![Distribution](results/02_distribution_hba1c_preview.png).    
+![Clinical Measurement Distribution](results/03_keymetrics_preview.png).    
+
+- __Correlation heatmaps__ illustrate co-movement among continuous clinical variables and co-activation among engineered binary indicators, providing context for observed associations.
+
+![Clinical Variables Heatmap](results/04_heatmap_clinicalVar.png).    
+![Binary Health Variables Heatmap](results/05_heatmap_binaryHealthIndicators.png).    
+
+- __Network graphs of association rules__ present a holistic view of metabolic risk structure. In these graphs, nodes represent health indicators and directed edges represent strong association rules. Obesity and elevated glucose consistently emerge as central hub nodes, while normal HbA1c is positioned within a protective cluster connected to younger age and healthy BMI.
+
+![Health Association Lift Scatterplot](results/06_lift_healthAssociation.png).    
+![Network Indicators Association](results/06_network_indicatorAssociation.png). 
+
+Together, these visualizations help translate numerical rule metrics into interpretable population-level insights.
