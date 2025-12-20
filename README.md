@@ -288,3 +288,4 @@ Network-based visualization of the association rules provided additional insight
 
 
 ## Appendix Full Results
+**Complete rules CSV:** [results/top_25_metabolic_rules.csv](results/top_25_metabolic_rules.csv)
