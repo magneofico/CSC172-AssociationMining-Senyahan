@@ -3,7 +3,7 @@
 **Date:** December 12, 2025  
 
 ## Project Title
-**Predicting Diabetes Status Using National Health and Nutrition Examination Survey(NHANES) 2021–2023 Through Machine Learning-Based Risk Modeling**
+**Discovering Metabolic Risk Clusters in the NHANES 2021–2023 Population: An Association Rule Mining Approach**
 
 ## Problem Statement
 
