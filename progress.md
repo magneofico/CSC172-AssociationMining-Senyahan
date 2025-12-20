@@ -58,3 +58,13 @@ For this project, multiple NHANES components—including demographics, body meas
 Successfully consolidated the fragmented NHANES 2021–2023 survey components—spanning demographics, physical examinations, and specialized laboratory results—from their raw XPT formats into a single, unified CSV master file. By synchronizing these disparate records through unique participant sequence numbers (SEQN), I have established a robust, centralized foundation that ensures data integrity and eliminates the complexity of multi-file joins for the upcoming machine learning analysis.
 
 ![Dataset Aggregation Through SEQ](results/01_SEQ_ntegrated_preview.png)
+
+## Data Visualization and Exploration
+
+I examined the distributions of HbA1c and fasting plasma glucose to assess their spread and alignment with clinical diabetes thresholds. Both variables show right-skewed patterns, with most observations below diagnostic cutoffs and a smaller tail representing elevated metabolic risk, confirming expected population-level behavior.
+
+![Distribution HBA1C](results/02_distribution_hba1c_preview.png)
+
+I examined the distributions of key clinical measurements—including BMI, lipid profiles, and averaged blood pressure—to assess their spread and overall shape. Most variables exhibit right-skewed distributions with long tails, particularly triglycerides and BMI, while blood pressure measures appear more normally distributed. This confirms expected population-level patterns and completes the exploratory analysis for these clinical features.
+
+![Key Metrics](results/03_keymetrics_preview.png)
