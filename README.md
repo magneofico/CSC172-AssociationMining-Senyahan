@@ -1,4 +1,7 @@
-## Discovering Metabolic Risk Clusters in the NHANES 2021–2023 Population: An Association Rule Mining Approach
+## Discovering Metabolic Risk Clusters in the NHANES 2021–2023 Population: An Association Rule Mining Approach    
+
+*Population-level exploratory analysis using NHANES health survey data*    
+
 **CSC173 Intelligent Systems Final Project**  
 *Mindanao State University – Iligan Institute of Technology*  
 **Student:** KRISTOFFER NEO V. SENYAHAN, 2022-4762  
@@ -56,7 +59,7 @@ Raw data files were obtained directly from the official NHANES website in **XPT 
 
 ### 2.2 Data Structure
 
-The final dataset is organized in a **tabular format**, where each row represents a single survey participant and each column corresponds to a demographic attribute, clinical measurement, laboratory biomarker, or derived metabolic indicator.
+The final dataset is organized in a **tabular format**, where each row represents a single survey participant and each column corresponds to a demographic attribute, clinical measurement, laboratory biomarker, or derived metabolic indicator. From an initial set of **87 feature columns**, the dataset was systematically reduced to **17 core raw variables** to focus on clinically relevant and well-populated measurements. Similarly, the sample size was refined from **7,876 participants to 3,119 participants** after applying cohort filtering, adult-only constraints, and missingness criteria required for reliable metabolic analysis.
 
 Key variable groups include:
 - **Demographic variables:** age group, sex, race/ethnicity  
@@ -90,11 +93,11 @@ This study begins by preparing an integrated, analysis-ready NHANES dataset suit
 1. **Data loading and initial inspection**  
    The merged NHANES dataset is loaded from a consolidated CSV, and summary statistics (`describe()`) and schema information (`info()`) are examined to validate data types and identify missingness patterns.
 
-2. **Cohort filtering and target flag creation**  
+2. **Cohort filtering and target flag creation** 
    Participants are filtered to include only valid self-reported diabetes diagnosis responses (`DIQ010 ∈ {1,2}`), and a binary indicator is created:
    - `diabetes = 1` if `DIQ010 = 1`
    - `diabetes = 0` if `DIQ010 = 2`  
-   The dataset is then restricted to **adults** (`RIDAGEYR ≥ 18`).
+   The dataset is then restricted to **adults** (`RIDAGEYR ≥ 18`). The diabetes indicator was retained for contextual analysis but not used as an item in rule mining. 
 
 3. **Feature selection (glycemic core + supporting clinical variables)**  
    The analysis retains a focused set of clinically relevant variables spanning demographics, anthropometrics, blood pressure, and laboratory biomarkers (e.g., HbA1c, glucose, lipids). This step reduces noise and improves interpretability.
@@ -209,7 +212,17 @@ In addition to tabular rule metrics, interpretability is supported through:
 
 ### 4.1 Top Association Rules
 
-The association rule mining process produced a set of high-confidence and high-lift rules that reveal meaningful co-occurring metabolic risk patterns in the NHANES 2021–2023 population. After applying conservative filtering thresholds (support ≥ 0.05, confidence ≥ 0.60, lift > 1.0) and pruning redundant rules, a smaller subset of dominant associations emerged.
+The association rule mining process produced a set of high-confidence and high-lift rules that reveal meaningful co-occurring metabolic risk patterns in the NHANES 2021–2023 population. After applying conservative filtering thresholds (support ≥ 0.05, confidence ≥ 0.60, lift > 1.0) and pruning redundant rules, a smaller subset of dominant associations emerged. Below is the Top 6 with the highest association rules score. 
+
+| #  | Antecedents                     | Consequents     | Antecedent Support | Consequent Support | Support | Confidence | Lift     | Representativity | Leverage | Conviction | Zhang’s Metric | Jaccard | Certainty | Kulczynski |
+|----|---------------------------------|-----------------|--------------------|--------------------|---------|------------|----------|------------------|----------|------------|----------------|----------|-----------|-------------|
+| 55 | high_glucose, obese              | high_ba1c       | 0.072210           | 0.120038           | 0.055642| 0.770563   | 6.419350 | 1.0              | 0.046974 | 3.835308   | 0.909927       | 0.407323 | 0.739265  | 0.617052    |
+| 1  | high_ba1c                        | high_glucose    | 0.120038           | 0.124101           | 0.093779| 0.781250   | 6.295261 | 1.0              | 0.078882 | 4.004108   | 0.955893       | 0.623701 | 0.750257  | 0.768459    |
+| 0  | high_glucose                     | high_ba1c       | 0.124101           | 0.120038           | 0.093779| 0.755668   | 6.295261 | 1.0              | 0.078882 | 3.601496   | 0.960328       | 0.623701 | 0.722338  | 0.768459    |
+| 56 | high_ba1c, obese                 | high_glucose    | 0.071272           | 0.124101           | 0.055642| 0.780702   | 6.290844 | 1.0              | 0.046797 | 3.994098   | 0.905582       | 0.398210 | 0.749631  | 0.614532    |
+| 60 | age_senior, high_glucose         | high_ba1c       | 0.077837           | 0.120038           | 0.057205| 0.734940   | 6.122584 | 1.0              | 0.047862 | 3.319858   | 0.907291       | 0.406667 | 0.698782  | 0.605751    |
+| 61 | age_senior, high_ba1c            | high_glucose    | 0.075336           | 0.124101           | 0.057205| 0.759336   | 6.118681 | 1.0              | 0.047856 | 3.639510   | 0.904724       | 0.402198 | 0.725238  | 0.610147    |
+
 
 The strongest rules are centered on glycemic indicators, particularly the interaction between elevated fasting glucose, obesity, and HbA1c. One of the most prominent patterns is the co-occurrence of high glucose and obesity leading to elevated HbA1c, exhibiting both high confidence and exceptionally high lift (>6). This “triple-threat” metabolic profile appears consistently across the dataset and represents a clinically intuitive high-risk cluster.
 
@@ -222,17 +235,26 @@ Several visualizations were used to support interpretation of the discovered ass
 - __Distribution plots__ of HbA1c, fasting glucose, BMI, lipid markers, and averaged blood pressure confirm expected population-level patterns, including right-skewed risk tails beyond clinical thresholds.
 
 ![Distribution](results/02_distribution_hba1c_preview.png).    
+*This plot shows the distribution of HbA1c values with most participants falling below the diagnostic threshold, while a smaller right-tail represents individuals with elevated glycemic risk.*      
+
 ![Clinical Measurement Distribution](results/03_keymetrics_preview.png).    
+*This figure summarizes the distributions of key clinical measurements, highlighting right-skewed patterns for metabolic risk indicators and more stable distributions for blood pressure measures.*  
 
 - __Correlation heatmaps__ illustrate co-movement among continuous clinical variables and co-activation among engineered binary indicators, providing context for observed associations.
 
 ![Clinical Variables Heatmap](results/04_heatmap_clinicalVar.png).    
-![Binary Health Variables Heatmap](results/05_heatmap_binaryHealthIndicators.png).    
+*This heatmap illustrates correlations among continuous clinical measurements, showing expected positive relationships between related metabolic indicators such as glucose, HbA1c, and BMI.*   
+
+![Binary Health Variables Heatmap](results/05_heatmap_binaryHealthIndicators.png).   
+*This heatmap displays co-activation patterns among engineered binary health indicators, highlighting frequent co-occurrence of obesity, elevated glucose, and high HbA1c within high-risk metabolic profiles.*
 
 - __Network graphs of association rules__ present a holistic view of metabolic risk structure. In these graphs, nodes represent health indicators and directed edges represent strong association rules. Obesity and elevated glucose consistently emerge as central hub nodes, while normal HbA1c is positioned within a protective cluster connected to younger age and healthy BMI.
 
 ![Health Association Lift Scatterplot](results/06_lift_healthAssociation.png).    
-![Network Indicators Association](results/06_network_indicatorAssociation.png). 
+*This scatterplot ranks association rules by lift and confidence, highlighting a small number of exceptionally strong metabolic associations that occur far more frequently than expected by chance.*
+
+![Network Indicators Association](results/06_network_indicatorAssociation.png).    
+*This network visualization depicts strong association rules as directed connections between health indicators, revealing obesity and elevated glucose as central hubs within high-risk metabolic clusters.*
 
 Together, these visualizations help translate numerical rule metrics into interpretable population-level insights.
 
@@ -285,6 +307,8 @@ Network-based visualization of the association rules provided additional insight
 
 
 ## Video Presentation
+
+[Watch the video presentation. **Click Here**.](https://youtu.be/K9Jo0lbZMYI)
 
 
 ## Appendix Full Results
