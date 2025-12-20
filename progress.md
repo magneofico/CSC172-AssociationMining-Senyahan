@@ -79,7 +79,6 @@ I examined the distributions of key clinical measurements—including BMI, lipid
 | Variable Obscurity   | Raw laboratory data use technical SAS codes that lack direct clinical meaning.| Developed a custom code-to-label mapping and a validation view to ensure derived indicators matched raw lab values. |
 | Rule Explosion       | Apriori generated an excessive number of redundant association rules.         | Applied strict lift thresholds (>6.0) and leveraged network topology to isolate dominant hub risks such as obesity and high glucose. |
 
-
 ## Planned Work Checklist (To Be Completed)
 
 - [x] Finalize inclusion and exclusion criteria for analytic variables  
