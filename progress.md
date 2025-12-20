@@ -68,3 +68,28 @@ I examined the distributions of HbA1c and fasting plasma glucose to assess their
 I examined the distributions of key clinical measurements—including BMI, lipid profiles, and averaged blood pressure—to assess their spread and overall shape. Most variables exhibit right-skewed distributions with long tails, particularly triglycerides and BMI, while blood pressure measures appear more normally distributed. This confirms expected population-level patterns and completes the exploratory analysis for these clinical features.
 
 ![Key Metrics](results/03_keymetrics_preview.png)
+
+
+## Challenges Encountered and Solution
+
+| Challenge Area        | Description                                                                 | Solution Implemented                                                                 |
+|----------------------|-----------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| Data Fragmentation   | NHANES data are distributed across multiple isolated XPT files.             | Implemented a multi-stage merge strategy using Participant Sequence Numbers (SEQN) to synchronize nine datasets. |
+| Clinical Missingness | Survey data contain inherent gaps and uneven variable coverage.              | Conducted a missingness analysis and filtered sparse variables to focus on a complete and clinically relevant glycemic core. |
+| Variable Obscurity   | Raw laboratory data use technical SAS codes that lack direct clinical meaning.| Developed a custom code-to-label mapping and a validation view to ensure derived indicators matched raw lab values. |
+| Rule Explosion       | Apriori generated an excessive number of redundant association rules.         | Applied strict lift thresholds (>6.0) and leveraged network topology to isolate dominant hub risks such as obesity and high glucose. |
+
+
+## Planned Work Checklist (To Be Completed)
+
+- [x] Finalize inclusion and exclusion criteria for analytic variables  
+- [x] Define clinically meaningful binning rules for continuous metabolic indicators  
+- [x] Construct final binary indicator matrix for association rule mining  
+- [x] Perform frequency and support analysis to validate item prevalence  
+- [x] Tune Apriori thresholds (support, confidence, lift) to control rule explosion  
+- [x] Generate and prune association rules based on clinical relevance  
+- [x] Build network representations of strong association rules  
+- [x] Identify and label dominant metabolic risk and protective clusters  
+- [x] Interpret discovered patterns in a population and clinical context  
+- [x] Consolidate findings into a structured report with figures and summaries  
+
