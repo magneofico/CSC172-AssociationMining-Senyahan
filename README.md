@@ -274,3 +274,17 @@ These recommendations emphasize interpretability and usability rather than autom
 This study has several limitations that should be considered when interpreting the results. First, the analysis is descriptive and exploratory, and the association rules do not imply causal relationships between health indicators. Second, the findings depend on the discretization of continuous variables into categorical thresholds, which may influence rule formation and sensitivity. Third, NHANES data are cross-sectional and subject to survey design constraints, missingness, and self-reported biases.
 
 Additionally, association rule mining tends to surface frequent patterns, which may underrepresent rare but clinically important profiles. While strict lift and confidence thresholds were applied to control rule explosion, some meaningful but less prevalent associations may have been excluded. Despite these limitations, the results provide a structured and interpretable view of metabolic risk clustering within a nationally representative population.
+
+## Conclusion
+
+This project examined metabolic health patterns in the NHANES 2021–2023 population using exploratory data analysis and association rule mining to uncover interpretable risk and protective clusters related to diabetes. Through systematic preprocessing and integration of multiple NHANES components, clinically meaningful metabolic indicators were derived and validated prior to pattern discovery.
+
+The Apriori-based association analysis identified a small set of high-strength and high-confidence rules that consistently define metabolic risk at the population level. In particular, the co-occurrence of obesity, elevated fasting glucose, and high HbA1c emerged as the most dominant risk cluster, exhibiting exceptionally high lift values and reinforcing their combined role in adverse glycemic profiles. Bidirectional associations between elevated glucose and HbA1c further highlight the tight coupling of short-term and long-term glycemic indicators. In contrast, protective clusters—most notably those involving younger age, healthy BMI, and normal HbA1c—were characterized by high confidence but moderate lift, reflecting stable low-risk metabolic profiles.
+
+Network-based visualization of the association rules provided additional insight by revealing hub-and-spoke structures, where obesity and glucose act as central hubs linking multiple adverse outcomes. These structures help translate numerical rule metrics into intuitive population-level patterns and emphasize the importance of interacting risk factors rather than isolated variables. Overall, the findings demonstrate that association rule mining, when combined with careful preprocessing and visualization, offers a transparent and effective approach for exploring metabolic risk structures in large-scale health survey data and lays a strong foundation for future analytical or public health applications.
+
+
+## Video Presentation
+
+
+## Appendix Full Results
