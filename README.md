@@ -205,7 +205,7 @@ In addition to tabular rule metrics, interpretability is supported through:
 - **Network-based summaries** to identify dominant hubs and clustered risk profiles
 
 
-## Results and Discussion
+## Results
 
 ### 4.1 Top Association Rules
 
@@ -235,3 +235,42 @@ Several visualizations were used to support interpretation of the discovered ass
 ![Network Indicators Association](results/06_network_indicatorAssociation.png). 
 
 Together, these visualizations help translate numerical rule metrics into interpretable population-level insights.
+
+### 4.3 Performance Metrics
+
+Because this study focuses on unsupervised pattern discovery rather than predictive modeling, performance is evaluated using standard association rule quality metrics rather than classification accuracy or error rates.
+
+Key metrics include:
+
+- __Support__, which measures how frequently a rule occurs in the dataset and ensures that identified patterns are population-relevant.
+- __Confidence__, which quantifies the reliability of a rule by estimating the probability of the consequent given the antecedent.
+- __Lift__, the primary metric used for rule ranking, which measures how much more frequently an antecedent and consequent co-occur compared to random chance. The highest-ranking rules exhibit lift values exceeding 6, indicating very strong associations.
+- __Leverage and conviction__, which provide additional insight into the strength and directionality of associations, particularly for rules involving frequent outcomes such as elevated HbA1c.
+
+These metrics collectively confirm that the identified rules are not only frequent but also substantially stronger than chance-level associations, supporting their interpretability and relevance in metabolic risk analysis.
+
+## Discussions
+
+### 5.1 Business Insights
+
+The discovered metabolic risk clusters offer actionable insights for health analytics, population health monitoring, and decision-support systems. Rather than evaluating individual risk factors in isolation, the association rules reveal how combinations of demographic and metabolic indicators frequently co-occur in the population. In particular, the strong clustering of obesity, elevated glucose, and high HbA1c highlights a small set of interacting variables that consistently define high-risk metabolic profiles.
+
+From a business and analytics perspective, these findings suggest that rule-based segmentation can complement traditional score-based approaches. Health organizations, insurers, and public health agencies can use such clusters to identify population segments that may benefit from targeted interventions, education programs, or preventive screenings. Additionally, the network structure—where certain indicators act as central hubs—provides an intuitive way to prioritize monitoring efforts around key drivers of metabolic risk.
+
+### 5.2 Actionable Recommendations
+
+Based on the association patterns identified in this study, the following recommendations are proposed:
+
+- __Adopt cluster-based risk stratification:__ Use combinations of indicators (e.g., obesity + high glucose) rather than single thresholds to flag elevated metabolic risk in population dashboards.
+- __Prioritize hub indicators:__ Focus monitoring and intervention strategies on central hub variables such as obesity and fasting glucose, which consistently appear in high-risk clusters.
+- __Enhance interpretability in analytics tools:__ Incorporate association rules and network visualizations into reporting systems to support transparent, rule-based decision-making.
+- __Guide feature engineering for future models:__ Use the discovered clusters to inform interaction terms and feature selection if predictive modeling is later pursued.
+- __Support preventive health strategies:__ Leverage protective clusters (e.g., younger age with healthy BMI and normal HbA1c) to benchmark low-risk profiles and inform health promotion efforts.
+
+These recommendations emphasize interpretability and usability rather than automated decision-making.
+
+### 5.3 Limitations
+
+This study has several limitations that should be considered when interpreting the results. First, the analysis is descriptive and exploratory, and the association rules do not imply causal relationships between health indicators. Second, the findings depend on the discretization of continuous variables into categorical thresholds, which may influence rule formation and sensitivity. Third, NHANES data are cross-sectional and subject to survey design constraints, missingness, and self-reported biases.
+
+Additionally, association rule mining tends to surface frequent patterns, which may underrepresent rare but clinically important profiles. While strict lift and confidence thresholds were applied to control rule explosion, some meaningful but less prevalent associations may have been excluded. Despite these limitations, the results provide a structured and interpretable view of metabolic risk clustering within a nationally representative population.
