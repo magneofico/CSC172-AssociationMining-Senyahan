@@ -308,7 +308,7 @@ Network-based visualization of the association rules provided additional insight
 
 ## Video Presentation
 
-[Watch the video presentation. **Click Here**.](https://youtu.be/K9Jo0lbZMYI)
+[Watch the video presentation. **Click Here**.](https://youtu.be/LsGlNTCdXCc)
 
 
 ## Appendix Full Results
