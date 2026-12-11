@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metabolic Risk Clusters in NHANES 2021–2023 · README</title>
+<script>
+  (function () {
+    var t = localStorage.getItem("readme-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  :root {
+    --accent: #1E90FF; --accent-text: #1873cc; --bg: #ffffff; --surface: #f6f7f9; --surface-2: #eef0f3;
+    --border: #e3e6ea; --text: #1c2430; --muted: #5f6b78; --code-bg: #f3f4f6;
+  }
+  [data-theme="dark"] {
+    --accent: #1E90FF; --accent-text: #5aaeff; --bg: #121417; --surface: #1b1f24; --surface-2: #22272e;
+    --border: #2b3038; --text: #e8eaed; --muted: #9aa4af; --code-bg: #1b1f24;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Source Sans 3", Roboto, Helvetica, Arial, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  header.top .mark { width: 30px; height: 30px; background: var(--accent); color: #fff; display: inline-flex;
+    align-items: center; justify-content: center; flex: 0 0 auto; }
+  header.top .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header.top .spacer { flex: 1; }
+  header.top a.btn, header.top button { font: inherit; font-size: .88rem; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); padding: 6px 12px; cursor: pointer; text-decoration: none; display: inline-flex;
+    align-items: center; gap: 6px; }
+  header.top button:hover, header.top a.btn:hover { border-color: var(--accent); }
+  #menu-btn { display: none; }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+  nav.toc { position: sticky; top: 51px; align-self: start; height: calc(100vh - 51px); overflow-y: auto;
+    padding: 22px 18px 40px 24px; background: var(--surface); border-right: 1px solid var(--border); font-size: .9rem; }
+  nav.toc .label { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px; }
+  nav.toc a { display: block; color: var(--text); text-decoration: none; padding: 4px 8px; border-left: 2px solid transparent; }
+  nav.toc a.l1 { font-weight: 700; margin-top: 14px; }
+  nav.toc a.l2 { padding-left: 16px; color: var(--muted); }
+  nav.toc a:hover { color: var(--accent-text); }
+  nav.toc a.active { border-left-color: var(--accent); color: var(--accent-text); background: rgba(30,144,255,.08); }
+  main { padding: 36px clamp(20px, 6vw, 72px) 80px; }
+  article { max-width: 940px; margin: 0 auto; }
+  h1, h2, h3, h4 { line-height: 1.25; position: relative; scroll-margin-top: 72px; }
+  h1 { font-size: 2rem; margin: 2.4em 0 .6em; padding-top: .4em; border-top: 3px solid var(--accent); }
+  article > h1:first-child { margin-top: 0; border-top: 0; padding-top: 0; font-size: 2.1rem; }
+  h2 { font-size: 1.5rem; margin: 2.2em 0 .6em; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.2rem; margin: 1.8em 0 .5em; }
+  h4 { font-size: 1.02rem; margin: 1.4em 0 .4em; }
+  .anchor { position: absolute; left: -1.1em; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+  h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; }
+  a { color: var(--accent-text); }
+  p, li { max-width: 80ch; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 2.4em 0; }
+  blockquote { margin: 1.2em 0; padding: 12px 18px; border-left: 4px solid var(--accent); background: var(--surface); }
+  blockquote p { margin: .3em 0; }
+  code { font: .86em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+    padding: 1px 5px; border: 1px solid var(--border); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; border: 0; padding: 0; }
+  pre.mermaid { background: var(--surface); text-align: center; padding: 18px; white-space: pre;
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  thead tr:has(> th:empty:first-child):has(> th:empty:last-child) { display: none; }
+  .table-wrap { overflow-x: auto; margin: 1em 0 1.4em; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 650; }
+  tr:nth-child(even) td { background: var(--surface); }
+  img { max-width: 100%; height: auto; border: 1px solid var(--border); background: #fff; }
+  td img { display: block; }
+  em { color: var(--muted); }
+  footer { margin-top: 60px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    #menu-btn { display: inline-flex; }
+    nav.toc { display: none; position: fixed; top: 51px; left: 0; right: 0; bottom: 0; z-index: 9; height: auto; }
+    nav.toc.open { display: block; }
+    .anchor { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <button id="menu-btn" aria-label="Show contents">&#9776; Contents</button>
+  <span class="mark" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+  <span class="name">Metabolic Risk Clusters · NHANES 2021–2023</span>
+  <span class="spacer"></span>
+  <a class="btn" href="https://nhanes-metabolic-risk.streamlit.app" target="_blank" rel="noopener">Live app</a>
+  <button id="theme-btn" aria-label="Switch theme"></button>
+</header>
+<div class="layout">
+  <nav class="toc" id="toc"><p class="label">Contents</p><a class="l2" href="#contents">Contents</a><a class="l2" href="#at-a-glance">At a glance</a><a class="l2" href="#how-to-read-this-repository">How to read this repository</a><a class="l1" href="#part-i--original-study">Part I · Original study</a><a class="l2" href="#abstract">Abstract</a><a class="l2" href="#introduction">Introduction</a><a class="l2" href="#2-dataset-description">2. Dataset Description</a><a class="l2" href="#results">Results</a><a class="l2" href="#discussions">Discussions</a><a class="l2" href="#conclusion">Conclusion</a><a class="l1" href="#part-ii--extended-analysis">Part II · Extended analysis</a><a class="l2" href="#6-why-the-project-was-extended">6. Why the project was extended</a><a class="l2" href="#7-key-ideas-you-need-to-know">7. Key ideas you need to know</a><a class="l2" href="#8-data-survey-design-and-cohorts">8. Data, survey design and cohorts</a><a class="l2" href="#9-fixes-to-notebook-01">9. Fixes to notebook 01</a><a class="l2" href="#10-notebook-02--rigorous-association-rules">10. Notebook 02 · Rigorous association rules</a><a class="l2" href="#11-notebook-03--undiagnosed-diabetes-screening-model">11. Notebook 03 · Undiagnosed diabetes screening model</a><a class="l2" href="#12-notebook-04--metabolic-phenotypes">12. Notebook 04 · Metabolic phenotypes</a><a class="l2" href="#13-notebook-05--does-it-work-for-filipinos">13. Notebook 05 · Does it work for Filipinos?</a><a class="l2" href="#14-how-the-pieces-fit-together">14. How the pieces fit together</a><a class="l2" href="#15-the-interactive-app">15. The interactive app</a><a class="l2" href="#16-code-architecture">16. Code architecture</a><a class="l2" href="#17-reproducing-the-project-step-by-step">17. Reproducing the project step by step</a><a class="l2" href="#18-deploying-the-app-for-free">18. Deploying the app for free</a><a class="l2" href="#19-questions-a-reviewer-might-ask">19. Questions a reviewer might ask</a><a class="l2" href="#20-limitations">20. Limitations</a><a class="l2" href="#21-future-work">21. Future work</a><a class="l2" href="#22-project-structure">22. Project structure</a><a class="l2" href="#video-presentation">Video Presentation</a><a class="l2" href="#appendix">Appendix</a></nav>
+  <main><article><h1 id="discovering-metabolic-risk-clusters-in-the-nhanes-20212023-population-an-association-rule-mining-approach"><a class="anchor" href="#discovering-metabolic-risk-clusters-in-the-nhanes-20212023-population-an-association-rule-mining-approach">#</a>Discovering Metabolic Risk Clusters in the NHANES 2021–2023 Population: An Association Rule Mining Approach</h1>
+<p><em>Population-level analysis of diabetes risk using U.S. health survey data, extended with rigorous rule mining, a no-blood-test screening model, metabolic phenotypes, a Filipino / Asian subgroup analysis and an interactive app.</em></p>
+<p><strong>CSC173 Intelligent Systems Final Project</strong><br />
+<em>Mindanao State University – Iligan Institute of Technology</em><br />
+<strong>Student:</strong> KRISTOFFER NEO V. SENYAHAN, 2022-4762<br />
+<strong>Semester:</strong> AY 2025–2026 Semester 1</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Live app</strong></td>
+  <td><a href="https://nhanes-metabolic-risk.streamlit.app">nhanes-metabolic-risk.streamlit.app</a> (Streamlit Community Cloud; see <a href="#18-deploying-the-app-for-free">§18</a>)</td>
+</tr>
+<tr>
+  <td><strong>Formatted version of this README</strong></td>
+  <td><a href="README.html">README.html</a>: same content with a side menu, rendered diagrams and dark mode. Download it and open it in a browser.</td>
+</tr>
+<tr>
+  <td><strong>Video presentation</strong></td>
+  <td><a href="https://youtu.be/LsGlNTCdXCc">youtu.be/LsGlNTCdXCc</a></td>
+</tr>
+<tr>
+  <td><strong>Run it yourself</strong></td>
+  <td><a href="#17-reproducing-the-project-step-by-step">§17 Reproducing the project</a></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Not medical advice.</strong> Everything here is a statistical analysis of survey data for education. Only a blood test (HbA1c or fasting glucose) can diagnose diabetes.</p>
+</blockquote>
+<hr />
+<h2 id="contents"><a class="anchor" href="#contents">#</a>Contents</h2>
+<p><strong>Start here</strong></p>
+<ul>
+<li><a href="#at-a-glance">At a glance</a></li>
+<li><a href="#how-to-read-this-repository">How to read this repository</a></li>
+</ul>
+<p><strong>Part I · Original study (notebook 01)</strong></p>
+<ul>
+<li><a href="#abstract">Abstract</a> · <a href="#introduction">Introduction</a> · <a href="#2-dataset-description">2. Dataset</a> · <a href="#3-methodology">3. Methodology</a> · <a href="#results">Results</a> · <a href="#discussions">Discussions</a> · <a href="#conclusion">Conclusion</a></li>
+</ul>
+<p><strong>Part II · Extended analysis (notebooks 02–05, code, app)</strong></p>
+<ul>
+<li><a href="#6-why-the-project-was-extended">6. Why the project was extended</a></li>
+<li><a href="#7-key-ideas-you-need-to-know">7. Key ideas you need to know</a></li>
+<li><a href="#8-data-survey-design-and-cohorts">8. Data, survey design and cohorts</a></li>
+<li><a href="#9-fixes-to-notebook-01">9. Fixes to notebook 01</a></li>
+<li><a href="#10-notebook-02--rigorous-association-rules">10. Notebook 02 · Rigorous association rules</a></li>
+<li><a href="#11-notebook-03--undiagnosed-diabetes-screening-model">11. Notebook 03 · Undiagnosed diabetes screening model</a></li>
+<li><a href="#12-notebook-04--metabolic-phenotypes">12. Notebook 04 · Metabolic phenotypes</a></li>
+<li><a href="#13-notebook-05--does-it-work-for-filipinos">13. Notebook 05 · Does it work for Filipinos?</a></li>
+<li><a href="#14-how-the-pieces-fit-together">14. How the pieces fit together</a></li>
+<li><a href="#15-the-interactive-app">15. The interactive app</a></li>
+<li><a href="#16-code-architecture">16. Code architecture</a></li>
+<li><a href="#17-reproducing-the-project-step-by-step">17. Reproducing the project step by step</a></li>
+<li><a href="#18-deploying-the-app-for-free">18. Deploying the app for free</a></li>
+<li><a href="#19-questions-a-reviewer-might-ask">19. Questions a reviewer might ask</a></li>
+<li><a href="#20-limitations">20. Limitations</a></li>
+<li><a href="#21-future-work">21. Future work</a></li>
+<li><a href="#22-project-structure">22. Project structure</a></li>
+<li><a href="#video-presentation">Video Presentation</a> · <a href="#appendix">Appendix</a></li>
+</ul>
+<hr />
+<h2 id="at-a-glance"><a class="anchor" href="#at-a-glance">#</a>At a glance</h2>
+<p><strong>Question.</strong> Which combinations of demographic and metabolic factors go with diabetes in U.S. adults, and can that knowledge find people who have diabetes without knowing it?</p>
+<p><strong>Data.</strong> NHANES 2021–2023 (CDC): interviews, body measurements, blood pressure and lab tests from a nationally representative sample. Nine public files merged on the participant ID <code>SEQN</code>.</p>
+<p><strong>Methods.</strong> Apriori association rules (original), then survey-weighted rules with confidence intervals and false-discovery control, logistic regression and XGBoost screening models, weighted k-means clustering, and a subgroup analysis of Asian adults as a proxy for Filipinos.</p>
+<p><strong>Headline findings</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Finding</th>
+  <th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>The original top rules (lift 6.1–6.4) were <strong>true by definition</strong>: high HbA1c and high fasting glucose are both diagnostic tests for diabetes.</td>
+  <td><a href="#10-notebook-02--rigorous-association-rules">§10</a></td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>After fixing that, the strongest real diabetes profile is <strong>age 60+ with low HDL</strong>: 49 % have diabetes, lift 3.2 (95 % CI 2.8–3.8).</td>
+  <td><a href="#10-notebook-02--rigorous-association-rules">§10</a></td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>About <strong>23 % of U.S. adults with diabetes are undiagnosed</strong> (≈ 8.4 million people).</td>
+  <td><a href="#11-notebook-03--undiagnosed-diabetes-screening-model">§11</a></td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>A model using <strong>no blood test</strong> finds undiagnosed diabetes with <strong>AUC 0.84</strong>, against 0.77 for an ADA-style points score. Testing the top 30 % by risk finds 78 % of cases.</td>
+  <td><a href="#11-notebook-03--undiagnosed-diabetes-screening-model">§11</a></td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><strong>57 % of undiagnosed diabetes</strong> sits in an &quot;obese, dyslipidemic&quot; phenotype whose <em>average</em> blood sugar looks almost normal.</td>
+  <td><a href="#12-notebook-04--metabolic-phenotypes">§12</a></td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><strong>Standard BMI cutoffs miss about half</strong> of Asian adults (incl. Filipino Americans) with undiagnosed diabetes; Asian waist cutoffs catch 87 %.</td>
+  <td><a href="#13-notebook-05--does-it-work-for-filipinos">§13</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The app</strong> turns these results into a risk screener with a Filipino / Asian mode:</p>
+<p><img src="docs/images/app_results_filipino.png" alt="Risk screener results, Filipino / Asian mode" /></p>
+<h3 id="project-map"><a class="anchor" href="#project-map">#</a>Project map</h3>
+<pre class="mermaid">flowchart LR
+    A[&quot;CDC NHANES 2021–2023&lt;br/&gt;9 public .xpt files&quot;] --&gt; B[&quot;src/nhanes_ml&lt;br/&gt;load · merge · derive&quot;]
+    B --&gt; C1[&quot;Fasting cohort&lt;br/&gt;3,326 adults&quot;]
+    B --&gt; C2[&quot;Screening cohort&lt;br/&gt;5,181 never-diagnosed adults&quot;]
+    C1 --&gt; N1[&quot;01 Apriori rules&lt;br/&gt;(original study)&quot;]
+    C1 --&gt; N2[&quot;02 Weighted, tested rules&quot;]
+    C1 --&gt; N4[&quot;04 Metabolic phenotypes&quot;]
+    C2 --&gt; N3[&quot;03 No-blood-test&lt;br/&gt;screening model&quot;]
+    C2 --&gt; N5[&quot;05 Asian / Filipino&lt;br/&gt;subgroup&quot;]
+    N2 --&gt; P[&quot;scripts/run_pipeline.py&lt;br/&gt;results/*.csv · models/*.joblib&quot;]
+    N3 --&gt; P
+    N4 --&gt; P
+    N5 --&gt; P
+    P --&gt; APP[&quot;Streamlit app&lt;br/&gt;app/streamlit_app.py&quot;]
+</pre>
+<hr />
+<h2 id="how-to-read-this-repository"><a class="anchor" href="#how-to-read-this-repository">#</a>How to read this repository</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>If you want to…</th>
+  <th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Understand the original course project</td>
+  <td><a href="#abstract">Part I</a> and <code>notebooks/01_nhanes_overview.ipynb</code></td>
+</tr>
+<tr>
+  <td>Understand what was improved and why</td>
+  <td><a href="#6-why-the-project-was-extended">§6</a>, then <a href="#9-fixes-to-notebook-01">§9</a>–<a href="#14-how-the-pieces-fit-together">§14</a></td>
+</tr>
+<tr>
+  <td>Learn the statistics vocabulary first</td>
+  <td><a href="#7-key-ideas-you-need-to-know">§7 Key ideas</a></td>
+</tr>
+<tr>
+  <td>Try the model</td>
+  <td>the <a href="https://nhanes-metabolic-risk.streamlit.app">live app</a> or <a href="#17-reproducing-the-project-step-by-step">§17</a></td>
+</tr>
+<tr>
+  <td>Rebuild every number from raw data</td>
+  <td><a href="#17-reproducing-the-project-step-by-step">§17</a></td>
+</tr>
+<tr>
+  <td>Prepare for questions in a defense</td>
+  <td><a href="#19-questions-a-reviewer-might-ask">§19 Reviewer Q&amp;A</a> and <a href="#20-limitations">§20 Limitations</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The notebooks are meant to be read <strong>in order</strong>. Each one answers a question the previous one raised:</p>
+<pre class="mermaid">flowchart TD
+    N1[&quot;&lt;b&gt;01 · Overview &amp; Apriori&lt;/b&gt;&lt;br/&gt;'Obesity + glucose → HbA1c', lift 6.4&quot;]
+    N2[&quot;&lt;b&gt;02 · Rigorous rules&lt;/b&gt;&lt;br/&gt;Top rules are definitional.&lt;br/&gt;Real pattern: age + poor lipids → diabetes&quot;]
+    N3[&quot;&lt;b&gt;03 · Screening model&lt;/b&gt;&lt;br/&gt;No blood test, AUC 0.84.&lt;br/&gt;Waist-to-height ratio matters most&quot;]
+    N4[&quot;&lt;b&gt;04 · Phenotypes&lt;/b&gt;&lt;br/&gt;4 metabolic types; most hidden diabetes&lt;br/&gt;is in the obese, dyslipidemic group&quot;]
+    N5[&quot;&lt;b&gt;05 · Asian / Filipino&lt;/b&gt;&lt;br/&gt;Diabetes at lower BMI;&lt;br/&gt;use Asian waist cutoffs&quot;]
+    N1 --&gt;|&quot;Are these rules real?&quot;| N2
+    N2 --&gt;|&quot;Rules can't use continuous values.&lt;br/&gt;Can we predict hidden cases?&quot;| N3
+    N3 --&gt;|&quot;Who exactly are these people?&quot;| N4
+    N3 --&gt;|&quot;Does it work for Filipinos?&quot;| N5
+</pre>
+<hr />
+<h1 id="part-i--original-study"><a class="anchor" href="#part-i--original-study">#</a>Part I · Original study</h1>
+<p><em>The sections below are the original course report for notebook 01, kept as submitted. Part II explains what later checks found and how the analysis was extended.</em></p>
+<h2 id="abstract"><a class="anchor" href="#abstract">#</a>Abstract</h2>
+<p>This project explores metabolic risk patterns within the U.S. population using data from the <strong>National Health and Nutrition Examination Survey (NHANES) 2021–2023</strong> through an association rule mining approach. While traditional diabetes studies often focus on predictive modeling, this work emphasizes <strong>unsupervised pattern discovery</strong> to better understand how demographic and metabolic indicators co-occur at the population level.</p>
+<p>The project follows a structured analytical pipeline beginning with data synthesis, preprocessing, and exploratory data analysis of NHANES demographic, clinical, and laboratory components. Key metabolic indicators—including body mass index (BMI), fasting plasma glucose, HbA1c, lipid profiles, and averaged blood pressure—are engineered and validated to ensure clinical consistency and interpretability. Visualization techniques are used to assess variable distributions and confirm expected population-level behavior prior to pattern discovery.</p>
+<p>Association rule mining is then applied to identify frequent and high-strength co-occurring health profiles. Rules are filtered using strict support, confidence, and lift thresholds to isolate meaningful metabolic risk and protective clusters. These associations are further analyzed using network-based visualizations, revealing hub-and-spoke structures where obesity and elevated glucose emerge as central risk hubs, while younger age and healthy BMI cluster around normoglycemic outcomes.</p>
+<p>Overall, this project demonstrates how association rule mining and network analysis can be used to uncover interpretable metabolic risk structures in large-scale health survey data. The findings provide population-level insights into diabetes-related risk patterns and establish a strong analytical foundation for future modeling or public health interpretation.</p>
+<h2 id="introduction"><a class="anchor" href="#introduction">#</a>Introduction</h2>
+<p>Large-scale health surveys such as the National Health and Nutrition Examination Survey (NHANES) contain rich demographic, clinical, and laboratory information that can provide valuable insights into population-level metabolic health. However, the complexity and fragmentation of these datasets make it challenging to identify meaningful relationships among health indicators without a structured analytical approach. Understanding how metabolic risk factors co-occur is particularly important for studying diabetes-related conditions, where risk is often driven by combinations of physiological and demographic factors rather than isolated variables.</p>
+<p>This project applies exploratory data analysis and association rule mining to NHANES 2021–2023 data to uncover interpretable metabolic risk and protective clusters. By focusing on pattern discovery rather than prediction, the study aims to provide a clearer view of how key health indicators interact within the population.</p>
+<h3 id="problem-statement"><a class="anchor" href="#problem-statement">#</a>Problem Statement</h3>
+<p>Despite the availability of comprehensive health survey data, many analyses focus on single risk factors or predictive outcomes, which can obscure important co-occurring patterns among metabolic indicators. In the context of diabetes-related health, factors such as age, body mass index, glucose levels, and HbA1c often interact in complex ways that are not easily captured through univariate analysis.</p>
+<p>The primary problem addressed in this project is the lack of an interpretable, population-level view of how metabolic risk factors cluster together in NHANES data. Without systematic pattern discovery methods, these relationships remain difficult to quantify and visualize, limiting their usefulness for exploratory health analysis and risk interpretation.</p>
+<h3 id="objectives"><a class="anchor" href="#objectives">#</a>Objectives</h3>
+<p>The objectives of this project are to:</p>
+<ul>
+<li>Integrate and preprocess NHANES 2021–2023 demographic, clinical, and laboratory datasets</li>
+<li>Perform exploratory data analysis to assess the distribution and behavior of key metabolic indicators</li>
+<li>Engineer clinically meaningful metabolic risk variables and categories</li>
+<li>Apply association rule mining to identify frequent and high-strength co-occurring health profiles</li>
+<li>Visualize discovered associations using network-based representations</li>
+<li>Interpret identified risk and protective clusters in a population and clinical context</li>
+</ul>
+<h3 id="scope-and-limitations"><a class="anchor" href="#scope-and-limitations">#</a>Scope and Limitations</h3>
+<p>This study is limited to publicly available NHANES data from the 2021–2023 survey cycles and focuses on adult participants with available metabolic measurements. The analysis emphasizes exploratory pattern discovery using association rule mining and does not attempt to build or evaluate predictive models.</p>
+<p>The findings are descriptive and do not imply causal relationships between health indicators. Additionally, results are influenced by survey design, missing data patterns, and the discretization of continuous variables into categorical indicators. Despite these limitations, the project provides a structured and interpretable view of metabolic risk clustering within a nationally representative population.</p>
+<h2 id="2-dataset-description"><a class="anchor" href="#2-dataset-description">#</a>2. Dataset Description</h2>
+<h3 id="21-source-and-acquisition"><a class="anchor" href="#21-source-and-acquisition">#</a>2.1 Source and Acquisition</h3>
+<p>The dataset used in this study is derived from the <strong>National Health and Nutrition Examination Survey (NHANES) 2021–2023</strong>, a nationally representative health survey conducted by the U.S. Centers for Disease Control and Prevention (CDC). NHANES collects comprehensive health-related data through interviews, physical examinations, and laboratory testing.</p>
+<p>Raw data files were obtained directly from the official NHANES website in <strong>XPT (SAS transport) format</strong> and include multiple survey components such as demographics, body measurements, blood pressure, and laboratory results. These components were systematically merged using the unique participant identifier <strong>SEQN (Participant Sequence Number)</strong> to construct a unified analytical dataset.</p>
+<p><strong>NHANES official data portal:</strong><br />
+<a href="https://wwwn.cdc.gov/nchs/nhanes/">https://wwwn.cdc.gov/nchs/nhanes/</a></p>
+<hr />
+<h3 id="22-data-structure"><a class="anchor" href="#22-data-structure">#</a>2.2 Data Structure</h3>
+<p>The final dataset is organized in a <strong>tabular format</strong>, where each row represents a single survey participant and each column corresponds to a demographic attribute, clinical measurement, laboratory biomarker, or derived metabolic indicator. From an initial set of <strong>87 feature columns</strong>, the dataset was systematically reduced to <strong>17 core raw variables</strong> to focus on clinically relevant and well-populated measurements. Similarly, the sample size was refined from <strong>7,876 participants to 3,119 participants</strong> after applying cohort filtering, adult-only constraints, and missingness criteria required for reliable metabolic analysis.</p>
+<p>Key variable groups include:</p>
+<ul>
+<li><strong>Demographic variables:</strong> age group, sex, race/ethnicity</li>
+<li><strong>Anthropometric measures:</strong> body mass index (BMI) and obesity category</li>
+<li><strong>Clinical measurements:</strong> averaged systolic and diastolic blood pressure</li>
+<li><strong>Laboratory biomarkers:</strong> fasting plasma glucose, HbA1c, lipid profiles</li>
+<li><strong>Derived indicators:</strong> binary and categorical variables representing metabolic risk states</li>
+</ul>
+<p>Continuous clinical measurements were transformed into clinically meaningful categories based on established diagnostic thresholds to support association rule mining and improve interpretability.</p>
+<hr />
+<h3 id="23-sample-transactions"><a class="anchor" href="#23-sample-transactions">#</a>2.3 Sample Transactions</h3>
+<p>For association rule mining, each participant record was converted into a <strong>transaction-style representation</strong>, where categorical and binary indicators describe the presence or absence of specific metabolic states (e.g., <code>high_glucose</code>, <code>obese</code>, <code>normal_HbA1c</code>). This structure allows the application of frequent itemset and rule discovery algorithms.</p>
+<p>An example of a simplified transaction is shown below:</p>
+<pre><code class="language-text">{age_senior, obese, high_glucose, high_HbA1c, high_bp}
+</code></pre>
+<hr />
+<h3 id="3-methodology"><a class="anchor" href="#3-methodology">#</a>3. Methodology</h3>
+<h3 id="31-data-preprocessing"><a class="anchor" href="#31-data-preprocessing">#</a>3.1 Data Preprocessing</h3>
+<p>This study begins by preparing an integrated, analysis-ready NHANES dataset suitable for exploratory pattern discovery and association rule mining. The preprocessing pipeline follows a structured sequence:</p>
+<ol>
+<li><p><strong>Data loading and initial inspection</strong><br />
+The merged NHANES dataset is loaded from a consolidated CSV, and summary statistics (<code>describe()</code>) and schema information (<code>info()</code>) are examined to validate data types and identify missingness patterns.</p>
+</li>
+<li><p><strong>Cohort filtering and target flag creation</strong>
+Participants are filtered to include only valid self-reported diabetes diagnosis responses (<code>DIQ010 ∈ {1,2}</code>), and a binary indicator is created:</p>
+<ul>
+<li><code>diabetes = 1</code> if <code>DIQ010 = 1</code></li>
+<li><code>diabetes = 0</code> if <code>DIQ010 = 2</code><br />
+The dataset is then restricted to <strong>adults</strong> (<code>RIDAGEYR ≥ 18</code>). The diabetes indicator was retained for contextual analysis but not used as an item in rule mining.</li>
+</ul>
+</li>
+<li><p><strong>Feature selection (glycemic core + supporting clinical variables)</strong><br />
+The analysis retains a focused set of clinically relevant variables spanning demographics, anthropometrics, blood pressure, and laboratory biomarkers (e.g., HbA1c, glucose, lipids). This step reduces noise and improves interpretability.</p>
+</li>
+<li><p><strong>Missing data handling</strong><br />
+Missingness is quantified using per-column null counts. To preserve clinical validity in downstream rule mining, records with missing glycemic core measurements are removed:</p>
+<ul>
+<li><code>dropna(subset=[&quot;LBXGH&quot;, &quot;LBXGLU&quot;])</code><br />
+This ensures that transactions involving glycemic indicators are based on observed measurements.</li>
+</ul>
+</li>
+<li><p><strong>Blood pressure aggregation</strong><br />
+To reduce measurement variability, systolic and diastolic blood pressure are averaged across up to three recorded readings:</p>
+<ul>
+<li><code>sys_bp_mean = mean(BPXOSY1, BPXOSY2, BPXOSY3)</code></li>
+<li><code>dia_bp_mean = mean(BPXODI1, BPXODI2, BPXODI3)</code><br />
+Raw BP readings are dropped after aggregation.</li>
+</ul>
+</li>
+<li><p><strong>Categorical encoding</strong><br />
+Gender (<code>RIAGENDR</code>) is mapped to readable categories and then one-hot encoded. Race/ethnicity (<code>RIDRETH3</code>) is also one-hot encoded using <code>pd.get_dummies(..., drop_first=True)</code> to prevent multicollinearity in encoded categories.</p>
+</li>
+<li><p><strong>Feature engineering: clinical indicator variables</strong><br />
+Clinically meaningful binary indicators are generated using standard thresholds to support transaction-style rule mining, including:</p>
+<ul>
+<li><code>high_ba1c</code>: HbA1c ≥ 6.5</li>
+<li><code>high_glucose</code>: Glucose ≥ 126</li>
+<li><code>high_trig</code>: Triglycerides ≥ 150</li>
+<li><code>low_hdl</code>: HDL &lt; 40</li>
+<li><code>high_bp</code>: systolic ≥ 130 or diastolic ≥ 80</li>
+<li><code>obese</code>: BMI ≥ 30<br />
+Additional contextual indicators are included:</li>
+<li>Age bins: <code>age_young_adult</code> (18–39), <code>age_middle_aged</code> (40–59), <code>age_senior</code> (60+)</li>
+<li><code>healthy_bmi</code>: BMI 18.5–24.9</li>
+<li><code>normal_Hba1c</code>: HbA1c &lt; 5.7</li>
+</ul>
+</li>
+</ol>
+<p>These steps produce a cleaned dataset and a set of binary clinical indicators that can be interpreted as items in association rule mining.</p>
+<hr />
+<h3 id="32-exploratory-data-analysis"><a class="anchor" href="#32-exploratory-data-analysis">#</a>3.2 Exploratory Data Analysis</h3>
+<p>Exploratory data analysis (EDA) is performed to validate distributional behavior, check for expected clinical patterns, and inform downstream discretization and rule-mining thresholds. The EDA includes:</p>
+<ul>
+<li><strong>Univariate distributions</strong> of key measures such as age, HbA1c, glucose, BMI, lipid biomarkers, and averaged blood pressure using histogram-based visualizations.</li>
+<li><strong>Clinical threshold referencing</strong> in glycemic visualizations (e.g., HbA1c ≥ 6.5 and glucose ≥ 126) to contextualize risk tails in the population.</li>
+<li><strong>Correlation analysis</strong> using heatmaps:<ul>
+<li>A correlation heatmap of continuous clinical variables to identify linear dependencies and co-movements.</li>
+<li>A correlation heatmap of binary health indicators to identify co-activation patterns among engineered risk flags.</li>
+</ul>
+</li>
+</ul>
+<p>This EDA step serves as a quality check to ensure the dataset aligns with expected population-level metabolic behavior before association mining.</p>
+<hr />
+<h3 id="33-apriori-algorithm-implementation"><a class="anchor" href="#33-apriori-algorithm-implementation">#</a>3.3 Apriori Algorithm Implementation</h3>
+<p>To discover co-occurring metabolic profiles, association rule mining is conducted using the Apriori algorithm.</p>
+<ol>
+<li><p><strong>Transaction construction</strong><br />
+A transaction matrix is formed using the engineered binary indicator variables. Each row represents a participant, and each column represents the presence (1/True) or absence (0/False) of a clinical condition (e.g., <code>obese</code>, <code>high_glucose</code>, <code>high_ba1c</code>).</p>
+</li>
+<li><p><strong>Frequent itemset mining (Apriori)</strong><br />
+The Apriori algorithm is applied to the boolean transaction matrix with:</p>
+<ul>
+<li><code>min_support = 0.05</code></li>
+<li><code>max_len = 3</code><br />
+This configuration focuses on commonly occurring patterns and limits itemset complexity to improve interpretability.</li>
+</ul>
+</li>
+<li><p><strong>Association rule generation</strong><br />
+Rules are derived from frequent itemsets using:</p>
+<ul>
+<li><code>metric = &quot;lift&quot;</code></li>
+<li><code>min_threshold = 1.0</code><br />
+Rules are then sorted by lift and confidence, and “strong rules” are retained using conservative filters:</li>
+<li><code>confidence ≥ 0.60</code></li>
+<li><code>support ≥ 0.05</code></li>
+</ul>
+</li>
+<li><p><strong>Rule pruning (redundancy removal)</strong><br />
+To reduce redundant rules, pruning is applied such that a rule is removed if there exists a rule with a <strong>subset antecedent</strong>, the <strong>same consequent</strong>, and <strong>greater or equal lift</strong>. This step helps surface the most informative, non-duplicative associations.</p>
+</li>
+<li><p><strong>Targeted rule focus (glycemic outcomes)</strong><br />
+For interpretability, a targeted subset of rules is extracted where the consequent includes glycemic risk outcomes such as <code>high_ba1c</code> or <code>high_glucose</code>.</p>
+</li>
+<li><p><strong>Network visualization of rule relationships</strong><br />
+Strong rules are visualized as a directed network graph:</p>
+<ul>
+<li>Nodes represent health indicators.</li>
+<li>Directed edges represent rules (Antecedent → Consequent).</li>
+<li>Edge thickness encodes lift (association strength).</li>
+<li>Edge color encodes confidence (rule reliability).<br />
+This provides an intuitive view of “hub” risks and clustered metabolic profiles.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="34-evaluation-metrics"><a class="anchor" href="#34-evaluation-metrics">#</a>3.4 Evaluation Metrics</h3>
+<p>Because this project emphasizes <strong>pattern discovery</strong> rather than prediction, evaluation focuses on standard association rule metrics. Each rule is interpreted using:</p>
+<ul>
+<li><p><strong>Support</strong>: proportion of participants where both antecedent and consequent occur.<br />
+Indicates how prevalent the pattern is in the population.</p>
+</li>
+<li><p><strong>Confidence</strong>: conditional probability of the consequent given the antecedent.<br />
+Measures the reliability of the rule.</p>
+</li>
+<li><p><strong>Lift</strong>: ratio of observed co-occurrence to expected co-occurrence under independence.<br />
+Lift &gt; 1 indicates a positive association; higher values indicate stronger-than-chance co-occurrence.</p>
+</li>
+<li><p><strong>Leverage</strong>: absolute difference between observed and expected co-occurrence.<br />
+Helps identify rules with meaningful deviation from independence in absolute terms.</p>
+</li>
+<li><p><strong>Conviction</strong>: measures the degree of implication and penalizes frequent consequents.<br />
+Higher conviction suggests stronger directional dependency.</p>
+</li>
+</ul>
+<p>In addition to tabular rule metrics, interpretability is supported through:</p>
+<ul>
+<li><strong>Rule pruning</strong> to reduce redundancy</li>
+<li><strong>Network-based summaries</strong> to identify dominant hubs and clustered risk profiles</li>
+</ul>
+<h2 id="results"><a class="anchor" href="#results">#</a>Results</h2>
+<blockquote>
+<p><strong>Read with Part II.</strong> A later audit (<a href="#10-notebook-02--rigorous-association-rules">§10</a>) found that the six strongest rules below link high HbA1c with high fasting glucose, which are both diagnostic tests for diabetes, so they are true by definition. The original results are kept as submitted; Part II re-mines the rules with that fixed.</p>
+</blockquote>
+<h3 id="41-top-association-rules"><a class="anchor" href="#41-top-association-rules">#</a>4.1 Top Association Rules</h3>
+<p>The association rule mining process produced a set of high-confidence and high-lift rules that reveal meaningful co-occurring metabolic risk patterns in the NHANES 2021–2023 population. After applying conservative filtering thresholds (support ≥ 0.05, confidence ≥ 0.60, lift &gt; 1.0) and pruning redundant rules, a smaller subset of dominant associations emerged. Below is the Top 6 with the highest association rules score.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Antecedents</th>
+  <th>Consequents</th>
+  <th>Antecedent Support</th>
+  <th>Consequent Support</th>
+  <th>Support</th>
+  <th>Confidence</th>
+  <th>Lift</th>
+  <th>Representativity</th>
+  <th>Leverage</th>
+  <th>Conviction</th>
+  <th>Zhang’s Metric</th>
+  <th>Jaccard</th>
+  <th>Certainty</th>
+  <th>Kulczynski</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>55</td>
+  <td>high_glucose, obese</td>
+  <td>high_ba1c</td>
+  <td>0.072210</td>
+  <td>0.120038</td>
+  <td>0.055642</td>
+  <td>0.770563</td>
+  <td>6.419350</td>
+  <td>1.0</td>
+  <td>0.046974</td>
+  <td>3.835308</td>
+  <td>0.909927</td>
+  <td>0.407323</td>
+  <td>0.739265</td>
+  <td>0.617052</td>
+</tr>
+<tr>
+  <td>1</td>
+  <td>high_ba1c</td>
+  <td>high_glucose</td>
+  <td>0.120038</td>
+  <td>0.124101</td>
+  <td>0.093779</td>
+  <td>0.781250</td>
+  <td>6.295261</td>
+  <td>1.0</td>
+  <td>0.078882</td>
+  <td>4.004108</td>
+  <td>0.955893</td>
+  <td>0.623701</td>
+  <td>0.750257</td>
+  <td>0.768459</td>
+</tr>
+<tr>
+  <td>0</td>
+  <td>high_glucose</td>
+  <td>high_ba1c</td>
+  <td>0.124101</td>
+  <td>0.120038</td>
+  <td>0.093779</td>
+  <td>0.755668</td>
+  <td>6.295261</td>
+  <td>1.0</td>
+  <td>0.078882</td>
+  <td>3.601496</td>
+  <td>0.960328</td>
+  <td>0.623701</td>
+  <td>0.722338</td>
+  <td>0.768459</td>
+</tr>
+<tr>
+  <td>56</td>
+  <td>high_ba1c, obese</td>
+  <td>high_glucose</td>
+  <td>0.071272</td>
+  <td>0.124101</td>
+  <td>0.055642</td>
+  <td>0.780702</td>
+  <td>6.290844</td>
+  <td>1.0</td>
+  <td>0.046797</td>
+  <td>3.994098</td>
+  <td>0.905582</td>
+  <td>0.398210</td>
+  <td>0.749631</td>
+  <td>0.614532</td>
+</tr>
+<tr>
+  <td>60</td>
+  <td>age_senior, high_glucose</td>
+  <td>high_ba1c</td>
+  <td>0.077837</td>
+  <td>0.120038</td>
+  <td>0.057205</td>
+  <td>0.734940</td>
+  <td>6.122584</td>
+  <td>1.0</td>
+  <td>0.047862</td>
+  <td>3.319858</td>
+  <td>0.907291</td>
+  <td>0.406667</td>
+  <td>0.698782</td>
+  <td>0.605751</td>
+</tr>
+<tr>
+  <td>61</td>
+  <td>age_senior, high_ba1c</td>
+  <td>high_glucose</td>
+  <td>0.075336</td>
+  <td>0.124101</td>
+  <td>0.057205</td>
+  <td>0.759336</td>
+  <td>6.118681</td>
+  <td>1.0</td>
+  <td>0.047856</td>
+  <td>3.639510</td>
+  <td>0.904724</td>
+  <td>0.402198</td>
+  <td>0.725238</td>
+  <td>0.610147</td>
+</tr>
+</tbody>
+</table></div>
+<p>The strongest rules are centered on glycemic indicators, particularly the interaction between elevated fasting glucose, obesity, and HbA1c. One of the most prominent patterns is the co-occurrence of high glucose and obesity leading to elevated HbA1c, exhibiting both high confidence and exceptionally high lift (&gt;6). This “triple-threat” metabolic profile appears consistently across the dataset and represents a clinically intuitive high-risk cluster.</p>
+<p>Bidirectional associations between high glucose and high HbA1c also rank among the top rules, indicating a tightly coupled glycemic relationship rather than isolated risk factors. Age-related rules further show that senior age groups are more frequently associated with adverse glycemic profiles, while younger adults with healthy BMI are strongly associated with normal HbA1c levels. These findings reinforce the presence of distinct risk and protective metabolic clusters within the population.</p>
+<h3 id="42-key-visualizations"><a class="anchor" href="#42-key-visualizations">#</a>4.2 Key Visualizations</h3>
+<p>Several visualizations were used to support interpretation of the discovered association rules:</p>
+<ul>
+<li><strong>Distribution plots</strong> of HbA1c, fasting glucose, BMI, lipid markers, and averaged blood pressure confirm expected population-level patterns, including right-skewed risk tails beyond clinical thresholds.</li>
+</ul>
+<p><img src="results/02_distribution_hba1c_preview.png" alt="Distribution" />.<br />
+<em>This plot shows the distribution of HbA1c values with most participants falling below the diagnostic threshold, while a smaller right-tail represents individuals with elevated glycemic risk.</em></p>
+<p><img src="results/03_keymetrics_preview.png" alt="Clinical Measurement Distribution" />.<br />
+<em>This figure summarizes the distributions of key clinical measurements, highlighting right-skewed patterns for metabolic risk indicators and more stable distributions for blood pressure measures.</em></p>
+<ul>
+<li><strong>Correlation heatmaps</strong> illustrate co-movement among continuous clinical variables and co-activation among engineered binary indicators, providing context for observed associations.</li>
+</ul>
+<p><img src="results/04_heatmap_clinicalVar.png" alt="Clinical Variables Heatmap" />.<br />
+<em>This heatmap illustrates correlations among continuous clinical measurements, showing expected positive relationships between related metabolic indicators such as glucose, HbA1c, and BMI.</em></p>
+<p><img src="results/05_heatmap_binaryHealthIndicators.png" alt="Binary Health Variables Heatmap" />.<br />
+<em>This heatmap displays co-activation patterns among engineered binary health indicators, highlighting frequent co-occurrence of obesity, elevated glucose, and high HbA1c within high-risk metabolic profiles.</em></p>
+<ul>
+<li><strong>Network graphs of association rules</strong> present a holistic view of metabolic risk structure. In these graphs, nodes represent health indicators and directed edges represent strong association rules. Obesity and elevated glucose consistently emerge as central hub nodes, while normal HbA1c is positioned within a protective cluster connected to younger age and healthy BMI.</li>
+</ul>
+<p><img src="results/06_lift_healthAssociation.png" alt="Health Association Lift Scatterplot" />.<br />
+<em>This scatterplot ranks association rules by lift and confidence, highlighting a small number of exceptionally strong metabolic associations that occur far more frequently than expected by chance.</em></p>
+<p><img src="results/06_network_indicatorAssociation.png" alt="Network Indicators Association" />.<br />
+<em>This network visualization depicts strong association rules as directed connections between health indicators, revealing obesity and elevated glucose as central hubs within high-risk metabolic clusters.</em></p>
+<p>Together, these visualizations help translate numerical rule metrics into interpretable population-level insights.</p>
+<h3 id="43-performance-metrics"><a class="anchor" href="#43-performance-metrics">#</a>4.3 Performance Metrics</h3>
+<p>Because this study focuses on unsupervised pattern discovery rather than predictive modeling, performance is evaluated using standard association rule quality metrics rather than classification accuracy or error rates.</p>
+<p>Key metrics include:</p>
+<ul>
+<li><strong>Support</strong>, which measures how frequently a rule occurs in the dataset and ensures that identified patterns are population-relevant.</li>
+<li><strong>Confidence</strong>, which quantifies the reliability of a rule by estimating the probability of the consequent given the antecedent.</li>
+<li><strong>Lift</strong>, the primary metric used for rule ranking, which measures how much more frequently an antecedent and consequent co-occur compared to random chance. The highest-ranking rules exhibit lift values exceeding 6, indicating very strong associations.</li>
+<li><strong>Leverage and conviction</strong>, which provide additional insight into the strength and directionality of associations, particularly for rules involving frequent outcomes such as elevated HbA1c.</li>
+</ul>
+<p>These metrics collectively confirm that the identified rules are not only frequent but also substantially stronger than chance-level associations, supporting their interpretability and relevance in metabolic risk analysis.</p>
+<h2 id="discussions"><a class="anchor" href="#discussions">#</a>Discussions</h2>
+<h3 id="51-business-insights"><a class="anchor" href="#51-business-insights">#</a>5.1 Business Insights</h3>
+<p>The discovered metabolic risk clusters offer actionable insights for health analytics, population health monitoring, and decision-support systems. Rather than evaluating individual risk factors in isolation, the association rules reveal how combinations of demographic and metabolic indicators frequently co-occur in the population. In particular, the strong clustering of obesity, elevated glucose, and high HbA1c highlights a small set of interacting variables that consistently define high-risk metabolic profiles.</p>
+<p>From a business and analytics perspective, these findings suggest that rule-based segmentation can complement traditional score-based approaches. Health organizations, insurers, and public health agencies can use such clusters to identify population segments that may benefit from targeted interventions, education programs, or preventive screenings. Additionally, the network structure—where certain indicators act as central hubs—provides an intuitive way to prioritize monitoring efforts around key drivers of metabolic risk.</p>
+<h3 id="52-actionable-recommendations"><a class="anchor" href="#52-actionable-recommendations">#</a>5.2 Actionable Recommendations</h3>
+<p>Based on the association patterns identified in this study, the following recommendations are proposed:</p>
+<ul>
+<li><strong>Adopt cluster-based risk stratification:</strong> Use combinations of indicators (e.g., obesity + high glucose) rather than single thresholds to flag elevated metabolic risk in population dashboards.</li>
+<li><strong>Prioritize hub indicators:</strong> Focus monitoring and intervention strategies on central hub variables such as obesity and fasting glucose, which consistently appear in high-risk clusters.</li>
+<li><strong>Enhance interpretability in analytics tools:</strong> Incorporate association rules and network visualizations into reporting systems to support transparent, rule-based decision-making.</li>
+<li><strong>Guide feature engineering for future models:</strong> Use the discovered clusters to inform interaction terms and feature selection if predictive modeling is later pursued.</li>
+<li><strong>Support preventive health strategies:</strong> Leverage protective clusters (e.g., younger age with healthy BMI and normal HbA1c) to benchmark low-risk profiles and inform health promotion efforts.</li>
+</ul>
+<p>These recommendations emphasize interpretability and usability rather than automated decision-making.</p>
+<h3 id="53-limitations"><a class="anchor" href="#53-limitations">#</a>5.3 Limitations</h3>
+<p>This study has several limitations that should be considered when interpreting the results. First, the analysis is descriptive and exploratory, and the association rules do not imply causal relationships between health indicators. Second, the findings depend on the discretization of continuous variables into categorical thresholds, which may influence rule formation and sensitivity. Third, NHANES data are cross-sectional and subject to survey design constraints, missingness, and self-reported biases.</p>
+<p>Additionally, association rule mining tends to surface frequent patterns, which may underrepresent rare but clinically important profiles. While strict lift and confidence thresholds were applied to control rule explosion, some meaningful but less prevalent associations may have been excluded. Despite these limitations, the results provide a structured and interpretable view of metabolic risk clustering within a nationally representative population.</p>
+<h2 id="conclusion"><a class="anchor" href="#conclusion">#</a>Conclusion</h2>
+<p>This project examined metabolic health patterns in the NHANES 2021–2023 population using exploratory data analysis and association rule mining to uncover interpretable risk and protective clusters related to diabetes. Through systematic preprocessing and integration of multiple NHANES components, clinically meaningful metabolic indicators were derived and validated prior to pattern discovery.</p>
+<p>The Apriori-based association analysis identified a small set of high-strength and high-confidence rules that consistently define metabolic risk at the population level. In particular, the co-occurrence of obesity, elevated fasting glucose, and high HbA1c emerged as the most dominant risk cluster, exhibiting exceptionally high lift values and reinforcing their combined role in adverse glycemic profiles. Bidirectional associations between elevated glucose and HbA1c further highlight the tight coupling of short-term and long-term glycemic indicators. In contrast, protective clusters—most notably those involving younger age, healthy BMI, and normal HbA1c—were characterized by high confidence but moderate lift, reflecting stable low-risk metabolic profiles.</p>
+<p>Network-based visualization of the association rules provided additional insight by revealing hub-and-spoke structures, where obesity and glucose act as central hubs linking multiple adverse outcomes. These structures help translate numerical rule metrics into intuitive population-level patterns and emphasize the importance of interacting risk factors rather than isolated variables. Overall, the findings demonstrate that association rule mining, when combined with careful preprocessing and visualization, offers a transparent and effective approach for exploring metabolic risk structures in large-scale health survey data and lays a strong foundation for future analytical or public health applications.</p>
+<hr />
+<h1 id="part-ii--extended-analysis"><a class="anchor" href="#part-ii--extended-analysis">#</a>Part II · Extended analysis</h1>
+<h2 id="6-why-the-project-was-extended"><a class="anchor" href="#6-why-the-project-was-extended">#</a>6. Why the project was extended</h2>
+<p>Notebook 01 is a solid exploratory first pass. A closer review found four problems that changed how its results should be read:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Problem</th>
+  <th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>The strongest rules linked <strong>high HbA1c</strong> and <strong>high fasting glucose</strong></td>
+  <td>Both are ADA diagnostic tests <em>for the same disease</em>. &quot;People who fail one diabetes test usually fail the other&quot; is true by definition, not a discovery.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><strong>Survey weights were ignored</strong></td>
+  <td>NHANES deliberately over-samples some groups (for example older adults). Without weights, numbers describe the <em>sample</em>, not the U.S. population.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><strong>No uncertainty or significance testing</strong></td>
+  <td>A rule based on 60 people looked as solid as one based on 600, and some rules pass any threshold by pure chance.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>The conclusion mentioned future machine-learning models that <strong>did not exist yet</strong>, and the title promised &quot;clusters&quot; while the method found <strong>rules</strong></td>
+  <td>The project did not yet deliver what it described.</td>
+</tr>
+</tbody>
+</table></div>
+<p>What was added to answer them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Addition</th>
+  <th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Notebook 02 · rigorous rules</strong></td>
+  <td>Redo rule mining correctly: no rules that are true by definition, survey weights, confidence intervals, false-discovery control.</td>
+</tr>
+<tr>
+  <td><strong>Notebook 03 · screening model</strong></td>
+  <td>Build the promised ML model, aimed at a real problem: find people who have diabetes but don't know it, <strong>without a blood test</strong>.</td>
+</tr>
+<tr>
+  <td><strong>Notebook 04 · phenotypes</strong></td>
+  <td>Find the &quot;risk clusters&quot; the title promises, using real clustering on continuous measurements.</td>
+</tr>
+<tr>
+  <td><strong>Notebook 05 · Asian / Filipino subgroup</strong></td>
+  <td>Check whether the findings and model carry over to Asian adults, the closest proxy for Filipinos in NHANES.</td>
+</tr>
+<tr>
+  <td><strong>Shared code, pipeline, tests</strong></td>
+  <td>One definition of every indicator, one command to rebuild every result, and tests that check the statistics.</td>
+</tr>
+<tr>
+  <td><strong>Streamlit app</strong></td>
+  <td>Let anyone explore the rules, try the risk model and see the phenotypes, with a Filipino / Asian mode.</td>
+</tr>
+<tr>
+  <td><strong>Fixes to notebook 01</strong></td>
+  <td>Correct wrong numbers and labels without changing its results.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="7-key-ideas-you-need-to-know"><a class="anchor" href="#7-key-ideas-you-need-to-know">#</a>7. Key ideas you need to know</h2>
+<h3 id="71-rule-mining-vocabulary"><a class="anchor" href="#71-rule-mining-vocabulary">#</a>7.1 Rule mining vocabulary</h3>
+<p>A rule has the form <strong>{left side} → {right side}</strong>, for example <em>{Age 60+, low HDL} → {diabetes}</em>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+  <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Support</strong></td>
+  <td>Share of people who match the whole rule</td>
+  <td>0.03 = 3 % of adults are 60+, have low HDL <strong>and</strong> have diabetes</td>
+</tr>
+<tr>
+  <td><strong>Confidence</strong></td>
+  <td>Among people matching the left side, the share who also have the right side</td>
+  <td>0.49 = 49 % of 60+ adults with low HDL have diabetes</td>
+</tr>
+<tr>
+  <td><strong>Lift</strong></td>
+  <td>How many times more common the right side is in that group than in everyone</td>
+  <td>Lift 3.2 = diabetes is 3.2× as common as in all adults. Lift 1 = no link</td>
+</tr>
+<tr>
+  <td><strong>Leverage, conviction</strong></td>
+  <td>Other ways to measure the gap between observed and &quot;no link&quot;</td>
+  <td>Reported in notebook 01</td>
+</tr>
+<tr>
+  <td><strong>Productive rule</strong></td>
+  <td>A longer rule must beat every shorter rule inside it</td>
+  <td>If <em>A + B → Y</em> is no stronger than <em>A → Y</em>, B is a &quot;passenger&quot; and the long rule is dropped</td>
+</tr>
+<tr>
+  <td><strong>Definitional (tautological) rule</strong></td>
+  <td>A rule that is true because of how the outcome is defined</td>
+  <td><em>high glucose → high HbA1c</em>, both define diabetes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="72-survey-statistics"><a class="anchor" href="#72-survey-statistics">#</a>7.2 Survey statistics</h3>
+<p>NHANES does not pick people at random from the whole country. It samples in stages, and that changes how you must compute averages and uncertainty.</p>
+<pre class="mermaid">flowchart LR
+    S[&quot;United States&quot;] --&gt; ST[&quot;15 strata&lt;br/&gt;(groups of similar regions)&quot;]
+    ST --&gt; PSU[&quot;2 PSUs per stratum&lt;br/&gt;(counties or groups of counties)&quot;]
+    PSU --&gt; SEG[&quot;Neighborhood segments&quot;]
+    SEG --&gt; HH[&quot;Households&quot;]
+    HH --&gt; P[&quot;Participants&lt;br/&gt;each carries a &lt;b&gt;survey weight&lt;/b&gt;&quot;]
+</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Survey weight</strong></td>
+  <td>How many U.S. adults each participant &quot;stands for&quot; (for example 70,000). Weighted averages describe the U.S. population; unweighted ones describe the sample.</td>
+</tr>
+<tr>
+  <td><strong>Over-sampling</strong></td>
+  <td>NHANES deliberately includes more older adults and some minority groups so they can be studied. In the fasting cohort, 45 % of the sample is 60+, against 30 % of U.S. adults.</td>
+</tr>
+<tr>
+  <td><strong>Strata and PSUs</strong></td>
+  <td>Regions (strata) and the counties picked inside them (primary sampling units). People in the same county are more alike, so they carry less independent information than random strangers.</td>
+</tr>
+<tr>
+  <td><strong>Rao–Wu bootstrap</strong></td>
+  <td>Repeats the survey's own sampling: re-draws <em>counties</em> within each stratum (1,000 times) and recomputes every number. The spread across repeats gives honest confidence intervals.</td>
+</tr>
+<tr>
+  <td><strong>Design degrees of freedom</strong></td>
+  <td>Number of PSUs minus number of strata: 30 − 15 = 15. Survey-based intervals rest on this, not on the number of people.</td>
+</tr>
+<tr>
+  <td><strong>Domain estimation</strong></td>
+  <td>Estimating for a subgroup (for example Asian adults) while keeping the whole design, by zeroing other people's weights instead of dropping them. Used in notebook 05.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="73-inference"><a class="anchor" href="#73-inference">#</a>7.3 Inference</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>95 % confidence interval (CI)</strong></td>
+  <td>The range of plausible values. A lift CI of 2.8–3.8 means the true lift is very likely in that range, and clearly above 1.</td>
+</tr>
+<tr>
+  <td><strong>p-value</strong></td>
+  <td>How surprising the result would be if there were no real link.</td>
+</tr>
+<tr>
+  <td><strong>Multiple testing</strong></td>
+  <td>Testing 511 rules at once makes about 25 look significant by luck at p &lt; 0.05.</td>
+</tr>
+<tr>
+  <td><strong>q-value (Benjamini–Hochberg FDR)</strong></td>
+  <td>A p-value adjusted for multiple testing. Accepting rules with q &lt; 0.05 means at most about 5 % of accepted rules are expected to be false.</td>
+</tr>
+<tr>
+  <td><strong>Permutation test</strong></td>
+  <td>Shuffle the outcome so it is random, mine rules again, and count how many pass. Anything found in shuffled data is noise.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="74-machine-learning"><a class="anchor" href="#74-machine-learning">#</a>7.4 Machine learning</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Logistic regression</strong></td>
+  <td>Predicts a probability from a weighted sum of inputs. Each weight converts to an <strong>odds ratio</strong>, which makes it easy to explain.</td>
+</tr>
+<tr>
+  <td><strong>XGBoost</strong></td>
+  <td>Many small decision trees added one after another, each fixing the previous ones' errors. Captures non-linear effects and interactions.</td>
+</tr>
+<tr>
+  <td><strong>Cross-validation (CV)</strong></td>
+  <td>Split the data into 5 parts; train on 4 and test on the 5th; rotate; repeat 5 times (25 tests). Every score comes from people the model never saw.</td>
+</tr>
+<tr>
+  <td><strong>Stratified</strong></td>
+  <td>Each fold keeps the same share of cases, important when cases are rare (3.8 %).</td>
+</tr>
+<tr>
+  <td><strong>Out-of-fold prediction</strong></td>
+  <td>The prediction for a person made by a model that did not train on them.</td>
+</tr>
+<tr>
+  <td><strong>ROC-AUC</strong></td>
+  <td>Chance that the model ranks a random person <em>with</em> the condition above a random person <em>without</em> it. 0.5 = coin flip, 1.0 = perfect.</td>
+</tr>
+<tr>
+  <td><strong>PR-AUC (average precision)</strong></td>
+  <td>Better for rare outcomes. A useless model scores the prevalence (≈ 0.04 here).</td>
+</tr>
+<tr>
+  <td><strong>Brier score</strong></td>
+  <td>Average squared error of the predicted probabilities. Lower is better.</td>
+</tr>
+<tr>
+  <td><strong>Calibration</strong></td>
+  <td>Whether a predicted 10 % risk really means about 10 % of such people have the condition.</td>
+</tr>
+<tr>
+  <td><strong>Sensitivity, PPV</strong></td>
+  <td>Sensitivity: share of real cases a rule catches. PPV: share of flagged people who really have it.</td>
+</tr>
+<tr>
+  <td><strong>Odds ratio (OR)</strong></td>
+  <td>OR 2 = twice the odds; OR 0.5 = half. &quot;Adjusted&quot; means the other inputs are held constant.</td>
+</tr>
+<tr>
+  <td><strong>SHAP</strong></td>
+  <td>Splits each prediction into how much each input pushed the risk up or down for that person.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="75-clustering"><a class="anchor" href="#75-clustering">#</a>7.5 Clustering</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>k-means</strong></td>
+  <td>Groups people around k centers so each person is near their center. Here weighted by survey weight.</td>
+</tr>
+<tr>
+  <td><strong>Gaussian mixture, BIC</strong></td>
+  <td>A flexible probabilistic clustering model. Its BIC score (lower is better) is used to choose k.</td>
+</tr>
+<tr>
+  <td><strong>Silhouette</strong></td>
+  <td>How separated clusters are (−1 to 1). Low values mean the groups blend into each other.</td>
+</tr>
+<tr>
+  <td><strong>Adjusted Rand index (ARI)</strong></td>
+  <td>Agreement between two groupings (1 = identical, 0 = chance). Used to test whether clusters come back when the data is resampled.</td>
+</tr>
+<tr>
+  <td><strong>Phenotype</strong></td>
+  <td>A recognizable profile of measurements; here a metabolic &quot;type&quot; of person.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8-data-survey-design-and-cohorts"><a class="anchor" href="#8-data-survey-design-and-cohorts">#</a>8. Data, survey design and cohorts</h2>
+<h3 id="81-nhanes-files"><a class="anchor" href="#81-nhanes-files">#</a>8.1 NHANES files</h3>
+<p>All files are from the 2021–2023 cycle (suffix <code>_L</code>), downloaded from <code>https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/</code>. <code>python scripts/run_pipeline.py --download</code> fetches them into <code>data/raw/</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Component</th>
+  <th>Variables used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>DEMO_L.xpt</code></td>
+  <td>Demographics</td>
+  <td><code>RIDAGEYR</code> age, <code>RIAGENDR</code> sex, <code>RIDRETH3</code> race/ethnicity, <code>INDFMPIR</code> income-to-poverty ratio, <code>DMDEDUC2</code> education, <code>DMDBORN4</code> country of birth, <code>SDMVSTRA</code>/<code>SDMVPSU</code> survey design</td>
+</tr>
+<tr>
+  <td><code>BMX_L.xpt</code></td>
+  <td>Body measures</td>
+  <td><code>BMXBMI</code> BMI, <code>BMXWAIST</code> waist, <code>BMXHT</code> height</td>
+</tr>
+<tr>
+  <td><code>BPXO_L.xpt</code></td>
+  <td>Blood pressure (oscillometric)</td>
+  <td><code>BPXOSY1–3</code>, <code>BPXODI1–3</code>, <code>BPXOPLS1–3</code> (three readings)</td>
+</tr>
+<tr>
+  <td><code>DIQ_L.xpt</code></td>
+  <td>Diabetes questionnaire</td>
+  <td><code>DIQ010</code> &quot;ever told you have diabetes&quot;, <code>DIQ160</code> prediabetes</td>
+</tr>
+<tr>
+  <td><code>GHB_L.xpt</code></td>
+  <td>Glycohemoglobin</td>
+  <td><code>LBXGH</code> HbA1c (%), <code>WTPH2YR</code> phlebotomy weight</td>
+</tr>
+<tr>
+  <td><code>GLU_L.xpt</code></td>
+  <td>Fasting plasma glucose</td>
+  <td><code>LBXGLU</code> (mg/dL), <code>WTSAF2YR</code> fasting-subsample weight</td>
+</tr>
+<tr>
+  <td><code>TCHOL_L.xpt</code></td>
+  <td>Total cholesterol</td>
+  <td><code>LBXTC</code></td>
+</tr>
+<tr>
+  <td><code>HDL_L.xpt</code></td>
+  <td>HDL cholesterol</td>
+  <td><code>LBDHDD</code></td>
+</tr>
+<tr>
+  <td><code>TRIGLY_L.xpt</code></td>
+  <td>Triglycerides</td>
+  <td><code>LBXTLG</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The files are merged on <code>SEQN</code>. Before each merge, columns that already exist are dropped (for example <code>WTSAF2YR</code> appears in both the glucose and triglyceride files), so no column is duplicated.</p>
+<h3 id="82-derived-measures"><a class="anchor" href="#82-derived-measures">#</a>8.2 Derived measures</h3>
+<p><code>src/nhanes_ml/data.py::add_derived_measures</code> creates readable columns used everywhere:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>age</code>, <code>male</code>, <code>race</code></td>
+  <td><code>RIDAGEYR</code>; <code>RIAGENDR == 1</code>; <code>RIDRETH3</code> mapped to six labels</td>
+</tr>
+<tr>
+  <td><code>sbp</code>, <code>dbp</code>, <code>pulse</code></td>
+  <td>Mean of up to three readings</td>
+</tr>
+<tr>
+  <td><code>bmi</code>, <code>waist</code>, <code>whtr</code></td>
+  <td><code>BMXBMI</code>; <code>BMXWAIST</code>; waist ÷ height</td>
+</tr>
+<tr>
+  <td><code>a1c</code>, <code>fpg</code></td>
+  <td>HbA1c (%), fasting plasma glucose (mg/dL)</td>
+</tr>
+<tr>
+  <td><code>tchol</code>, <code>hdl</code>, <code>trig</code></td>
+  <td>Lipids (mg/dL)</td>
+</tr>
+<tr>
+  <td><code>income_ratio</code></td>
+  <td>Family income ÷ federal poverty line (capped at 5 by NHANES)</td>
+</tr>
+<tr>
+  <td><code>education</code></td>
+  <td>1 (less than 9th grade) to 5 (college graduate)</td>
+</tr>
+<tr>
+  <td><code>us_born</code></td>
+  <td>1 if born in the 50 U.S. states or Washington DC</td>
+</tr>
+<tr>
+  <td><code>told_diabetes</code></td>
+  <td>1 if <code>DIQ010 == 1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="83-clinical-thresholds"><a class="anchor" href="#83-clinical-thresholds">#</a>8.3 Clinical thresholds</h3>
+<p>Every cutoff lives in <strong>one place</strong>, <code>src/nhanes_ml/config.py</code>, so the notebooks, pipeline and app always agree.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Measure</th>
+  <th>Threshold</th>
+  <th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>HbA1c, diabetes / prediabetes</td>
+  <td>≥ 6.5 % / ≥ 5.7 %</td>
+  <td>American Diabetes Association (ADA)</td>
+</tr>
+<tr>
+  <td>Fasting glucose, diabetes / prediabetes</td>
+  <td>≥ 126 / ≥ 100 mg/dL</td>
+  <td>ADA</td>
+</tr>
+<tr>
+  <td>BMI obese / overweight / healthy</td>
+  <td>≥ 30 / 25–29.9 / 18.5–24.9</td>
+  <td>CDC / WHO</td>
+</tr>
+<tr>
+  <td>High blood pressure</td>
+  <td>≥ 130 systolic or ≥ 80 diastolic</td>
+  <td>ACC/AHA 2017 (stage 1)</td>
+</tr>
+<tr>
+  <td>High triglycerides</td>
+  <td>≥ 150 mg/dL</td>
+  <td>NCEP ATP III</td>
+</tr>
+<tr>
+  <td>Low HDL</td>
+  <td>&lt; 40 (men) / &lt; 50 (women) mg/dL</td>
+  <td>NCEP ATP III</td>
+</tr>
+<tr>
+  <td>Large waist</td>
+  <td>≥ 102 (men) / ≥ 88 (women) cm</td>
+  <td>NCEP ATP III</td>
+</tr>
+<tr>
+  <td><strong>Asian</strong> BMI overweight / obese</td>
+  <td>≥ 23 / ≥ 25</td>
+  <td>WHO Asia-Pacific; ADA screens Asian Americans from BMI 23</td>
+</tr>
+<tr>
+  <td><strong>Asian</strong> large waist</td>
+  <td>≥ 90 (men) / ≥ 80 (women) cm</td>
+  <td>International Diabetes Federation (IDF)</td>
+</tr>
+<tr>
+  <td>Low income</td>
+  <td>income-to-poverty ratio &lt; 1.3</td>
+  <td>U.S. SNAP eligibility line</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="84-cohorts"><a class="anchor" href="#84-cohorts">#</a>8.4 Cohorts</h3>
+<pre class="mermaid">flowchart TD
+    M[&quot;Merged NHANES 2021–2023 participants&quot;] --&gt; A[&quot;Adults 18+&quot;]
+    A --&gt;|&quot;in fasting subsample · HbA1c + glucose · valid diabetes answer&quot;| FC[&quot;&lt;b&gt;Fasting cohort&lt;/b&gt;&lt;br/&gt;n = 3,326 · weight WTSAF2YR&lt;br/&gt;notebooks 01, 02, 04&quot;]
+    A --&gt;|&quot;never told they have diabetes · HbA1c measured&quot;| SC[&quot;&lt;b&gt;Screening cohort&lt;/b&gt;&lt;br/&gt;n = 5,181 · weight WTPH2YR&lt;br/&gt;notebooks 03, 05&quot;]
+    FC --&gt; PC[&quot;&lt;b&gt;Phenotype cohort&lt;/b&gt;&lt;br/&gt;all 9 measurements present&lt;br/&gt;n = 2,986 · notebook 04&quot;]
+</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Cohort</th>
+  <th>Who</th>
+  <th>n</th>
+  <th>Weight</th>
+  <th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fasting</td>
+  <td>Adults in the morning fasting subsample with HbA1c, fasting glucose and a valid <code>DIQ010</code></td>
+  <td>3,326</td>
+  <td><code>WTSAF2YR</code></td>
+  <td>Rules (02), phenotypes (04)</td>
+</tr>
+<tr>
+  <td>Screening</td>
+  <td>Adults <strong>never told</strong> they have diabetes (<code>DIQ010</code> = no or borderline) with HbA1c</td>
+  <td>5,181</td>
+  <td><code>WTPH2YR</code></td>
+  <td>Screening model (03), Asian subgroup (05)</td>
+</tr>
+<tr>
+  <td>Phenotype</td>
+  <td>Fasting cohort with all nine cluster inputs</td>
+  <td>2,986</td>
+  <td><code>WTSAF2YR</code></td>
+  <td>Clustering (04)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Outcomes in the screening cohort</strong> (lab values define the outcome only; they are never model inputs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Outcome</th>
+  <th>Definition</th>
+  <th>Cases</th>
+  <th>Weighted prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Undiagnosed diabetes (primary)</td>
+  <td>HbA1c ≥ 6.5 % or fasting glucose ≥ 126</td>
+  <td>233</td>
+  <td>3.8 %</td>
+</tr>
+<tr>
+  <td>Undiagnosed prediabetes or diabetes</td>
+  <td>HbA1c ≥ 5.7 % or fasting glucose ≥ 100</td>
+  <td>2,347</td>
+  <td>41.3 %</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="85-items-for-rule-mining"><a class="anchor" href="#85-items-for-rule-mining">#</a>8.5 Items for rule mining</h3>
+<p><code>src/nhanes_ml/features.py::build_items</code> turns each person into yes/no <strong>items</strong>. Risk factors may only appear on the left of a rule and glycemic outcomes only on the right.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Side</th>
+  <th>Items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Left (risk factors)</td>
+  <td>Age 18–39 / 40–59 / 60+ · male / female · six race/ethnicity groups · healthy BMI / overweight / obese · large waist · high BP · high triglycerides · low HDL · low income</td>
+</tr>
+<tr>
+  <td>Right (one outcome)</td>
+  <td>Diabetes (told <strong>or</strong> lab-confirmed) · prediabetes range · normal glycemia · undiagnosed diabetes (lab-confirmed but never told)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Items in the same group (two age bands, two BMI classes, both sexes) are never combined in one rule, and the three glycemic statuses are mutually exclusive by construction.</p>
+<hr />
+<h2 id="9-fixes-to-notebook-01"><a class="anchor" href="#9-fixes-to-notebook-01">#</a>9. Fixes to notebook 01</h2>
+<p>The goal was to correct errors <strong>without changing any result</strong>, so the original report and video stay valid.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Fix</th>
+  <th>Before</th>
+  <th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Wrong number</td>
+  <td>&quot;Lift 6.41&quot;</td>
+  <td>6.42 (the actual value is 6.419)</td>
+</tr>
+<tr>
+  <td>Wrong math</td>
+  <td>&quot;641 % increase&quot;</td>
+  <td>&quot;6.4 times as likely&quot; (a lift of 6.42 is a <strong>542 %</strong> increase)</td>
+</tr>
+<tr>
+  <td>Wrong label</td>
+  <td>Table &quot;Before/After Imputation&quot;</td>
+  <td>&quot;Before/After Feature Engineering&quot; (no imputation happens)</td>
+</tr>
+<tr>
+  <td>Duplicated code</td>
+  <td>Data merged twice</td>
+  <td>Second step reuses the first merge</td>
+</tr>
+<tr>
+  <td>Non-reproducible charts</td>
+  <td>Random colors changed every run</td>
+  <td><code>random.seed(42)</code></td>
+</tr>
+<tr>
+  <td>Zhang's metric</td>
+  <td>&quot;0.96&quot; for the top rule</td>
+  <td>0.91–0.96 (0.91 belongs to the top rule)</td>
+</tr>
+<tr>
+  <td>Missing context</td>
+  <td>none</td>
+  <td>Closing cell linking to notebooks 02–05</td>
+</tr>
+</tbody>
+</table></div>
+<p>The notebook was re-run; every rule and every number is the same as before.</p>
+<hr />
+<h2 id="10-notebook-02--rigorous-association-rules"><a class="anchor" href="#10-notebook-02--rigorous-association-rules">#</a>10. Notebook 02 · Rigorous association rules</h2>
+<p><a href="notebooks/02_rigorous_association_rules.ipynb"><code>notebooks/02_rigorous_association_rules.ipynb</code></a></p>
+<p><strong>Objective:</strong> find out which rules survive once tautologies, the sampling design and chance are dealt with.</p>
+<h3 id="process"><a class="anchor" href="#process">#</a>Process</h3>
+<pre class="mermaid">flowchart LR
+    A[&quot;Fasting cohort&lt;br/&gt;3,326 adults&quot;] --&gt; B[&quot;Audit notebook 01's&lt;br/&gt;top 25 rules&quot;]
+    A --&gt; C[&quot;Build items&lt;br/&gt;risk factors | outcomes&quot;]
+    C --&gt; D[&quot;Weighted mining&lt;br/&gt;support ≥ 2 %, ≤ 3 items&lt;br/&gt;511 candidate rules&quot;]
+    D --&gt; E[&quot;Rao–Wu bootstrap&lt;br/&gt;1,000 replicates → CIs&quot;]
+    E --&gt; F[&quot;Benjamini–Hochberg&lt;br/&gt;q &lt; 0.05&quot;]
+    F --&gt; G[&quot;Productive test&lt;br/&gt;beats every sub-rule in ≥ 95 %&lt;br/&gt;of replicates&quot;]
+    G --&gt; H[&quot;&lt;b&gt;59 significant,&lt;br/&gt;productive rules&lt;/b&gt;&quot;]
+    D --&gt; N[&quot;Permutation test&lt;br/&gt;200 shuffles&quot;]
+</pre>
+<ol>
+<li><strong>Weighted vs unweighted prevalence</strong> shows how far the sample is from the population.</li>
+<li><strong>Audit:</strong> each of notebook 01's top 25 rules is labelled <em>definitional</em>, <em>reversed</em>, <em>no glycemic outcome</em> or <em>valid form</em>.</li>
+<li><strong>Constrained, weighted mining</strong> (<code>rules.py::mine_rules</code>): support, confidence and lift use <code>WTSAF2YR</code>; mutually exclusive items are never combined.</li>
+<li><strong>Uncertainty</strong> (<code>rules.py::bootstrap_rules</code>): 1,000 Rao–Wu replicate weight sets give a CI for every rule's lift and confidence, a t-test on log-lift with 15 design degrees of freedom gives p-values, and BH gives q-values. <strong>Stability</strong> is the share of replicates where the rule still passes support.</li>
+<li><strong>Productive rules</strong> (<code>rules.py::flag_productive</code>, after Webb 2007): keep a rule only if its confidence beats every sub-rule (including the empty one, the base rate) in at least 95 % of replicates.</li>
+<li><strong>Noise check</strong> (<code>rules.py::permutation_null</code>): shuffle outcomes 200 times and count how many rules pass the classic filter.</li>
+</ol>
+<h3 id="findings"><a class="anchor" href="#findings">#</a>Findings</h3>
+<p><strong>1. Only 8 of the original top 25 rules have a usable form.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Verdict</th>
+  <th>Rules</th>
+  <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Definitional</td>
+  <td>6</td>
+  <td><em>high glucose → high HbA1c</em>: all six of the strongest rules (lift 6.1–6.4)</td>
+</tr>
+<tr>
+  <td>No glycemic outcome</td>
+  <td>6</td>
+  <td><em>senior → Non-Hispanic White</em> (only reflects who was sampled)</td>
+</tr>
+<tr>
+  <td>Reversed</td>
+  <td>5</td>
+  <td><em>high HbA1c → senior</em> (HbA1c doesn't cause age)</td>
+</tr>
+<tr>
+  <td>Valid form</td>
+  <td>8</td>
+  <td><em>young adult + healthy BMI → normal HbA1c</em> (lift 1.13–1.53)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>2. Survey weights matter, mostly through age.</strong> 45.3 % of the sample is 60+, against 30.1 % of U.S. adults, so the unweighted sample overstates diabetes (18.9 % vs <strong>15.1 %</strong>) and understates normal glycemia (36.4 % vs 41.7 %). Weighting changed the lift of the significant rules by 0.20 on average.</p>
+<p><img src="results/figures/07_weighted_vs_unweighted_prevalence.png" alt="Weighted vs unweighted prevalence" /></p>
+<p><strong>3. Plain thresholds let noise through.</strong> With outcomes shuffled, the classic filter (support ≥ 2 %, lift ≥ 1.2) still accepts <strong>about 20 rules on average (up to 47)</strong>. On real data it accepts 210, so roughly <strong>1 in 10 is noise</strong>, and nothing marks which ones.</p>
+<p><img src="results/figures/08_permutation_null.png" alt="Permutation null" /></p>
+<p><strong>4. From 511 candidates to 59 trustworthy rules.</strong> 305 rules had lift ≠ 1 at q &lt; 0.05, but only <strong>59 were also productive</strong>. Example passenger: <em>Age 60+ + obese + large waist → diabetes</em> (lift 2.37) is weaker than <em>Age 60+ + obese</em> (lift 2.47), because nearly everyone with obesity also has a large waist.</p>
+<p><strong>5. The real risk pattern is age combined with poor lipids, not glucose with glucose.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Rule (→ diabetes)</th>
+  <th>Share with diabetes</th>
+  <th>Lift (95 % CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Age 60+ + low HDL</td>
+  <td>48.8 %</td>
+  <td><strong>3.23</strong> (2.77–3.77)</td>
+</tr>
+<tr>
+  <td>Age 60+ + high triglycerides</td>
+  <td>42.8 %</td>
+  <td>2.83 (2.31–3.48)</td>
+</tr>
+<tr>
+  <td>Male + large waist + low HDL</td>
+  <td>41.3 %</td>
+  <td>2.74 (1.92–3.91)</td>
+</tr>
+<tr>
+  <td>Age 60+ + male + obese</td>
+  <td>40.0 %</td>
+  <td>2.65 (2.40–2.94)</td>
+</tr>
+<tr>
+  <td>Age 40–59 + large waist + low HDL</td>
+  <td>37.4 %</td>
+  <td>2.48 (1.91–3.21)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Large waist, low HDL and high triglycerides are the classic signs of <strong>insulin resistance</strong>, so the rules now point at real physiology instead of restating a diagnosis.</p>
+<p><img src="results/figures/09_forest_diabetes.png" alt="Forest plot, diabetes rules" /></p>
+<p><strong>6. Undiagnosed diabetes:</strong> obese (lift 1.79), large waist (1.59) and age 60+ (1.58) each raise the chance of having diabetes <em>without knowing it</em>. The age rule is less stable (it holds in 59 % of replicates).</p>
+<p><strong>7. Most protective profile:</strong> <em>Age 18–39 + female + healthy BMI</em>: 86.5 % have normal glycemia (lift 2.07).</p>
+<hr />
+<h2 id="11-notebook-03--undiagnosed-diabetes-screening-model"><a class="anchor" href="#11-notebook-03--undiagnosed-diabetes-screening-model">#</a>11. Notebook 03 · Undiagnosed diabetes screening model</h2>
+<p><a href="notebooks/03_undiagnosed_diabetes_screening.ipynb"><code>notebooks/03_undiagnosed_diabetes_screening.ipynb</code></a></p>
+<p><strong>Objective:</strong> among adults never told they have diabetes, predict who actually has it using only information collected <strong>without a blood test</strong>. A cheap pre-screen (tape measure, scale, BP cuff, a few questions) could decide who should get a blood test.</p>
+<h3 id="process-1"><a class="anchor" href="#process-1">#</a>Process</h3>
+<pre class="mermaid">flowchart LR
+    A[&quot;Screening cohort&lt;br/&gt;5,181 never-diagnosed adults&quot;] --&gt; X[&quot;Inputs (no labs)&lt;br/&gt;age, sex, race, BMI, waist,&lt;br/&gt;waist-to-height, BP, pulse,&lt;br/&gt;income, education, US-born&quot;]
+    A --&gt; Y[&quot;Outcome from labs&lt;br/&gt;HbA1c ≥ 6.5 % or FPG ≥ 126&quot;]
+    X --&gt; M1[&quot;ADA-style points score&quot;]
+    X --&gt; M2[&quot;Logistic regression&quot;]
+    X --&gt; M3[&quot;XGBoost&quot;]
+    M1 --&gt; CV[&quot;Repeated stratified 5-fold CV&lt;br/&gt;25 splits · weighted metrics&quot;]
+    M2 --&gt; CV
+    M3 --&gt; CV
+    CV --&gt; R[&quot;AUC · PR-AUC · Brier ·&lt;br/&gt;calibration · screening yield ·&lt;br/&gt;odds ratios · SHAP&quot;]
+</pre>
+<h3 id="models-in-detail"><a class="anchor" href="#models-in-detail">#</a>Models in detail</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>ADA-style score</strong> (baseline)</td>
+  <td>Points adapted from the ADA risk test: age (40–49: 1, 50–59: 2, 60+: 3), male (1), BP ≥ 140/90 (1), BMI (25–29.9: 1, 30–39.9: 2, 40+: 3). Range 0–8. <strong>Partial</strong>: the full test (0–11) also uses family history, physical activity and gestational diabetes, which are not in these files. A logistic fit maps points to probability.</td>
+</tr>
+<tr>
+  <td><strong>Logistic regression</strong></td>
+  <td>Numeric inputs: median imputation + standardization. Binary inputs: most-frequent imputation. Race: one-hot with Non-Hispanic White as reference. <code>LogisticRegression(C=1.0)</code>.</td>
+</tr>
+<tr>
+  <td><strong>XGBoost</strong></td>
+  <td>300 trees, depth 3, learning rate 0.03, subsample 0.8, column sample 0.8, min child weight 5, L2 = 2. Missing values handled natively; race one-hot encoded.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Models are trained unweighted and <strong>evaluated weighted</strong> (test-fold survey weights), so scores estimate performance in the U.S. population.</p>
+<h3 id="findings-1"><a class="anchor" href="#findings-1">#</a>Findings</h3>
+<p><strong>1. About 23 % of U.S. adults with diabetes don't know it</strong> (22.8 %, ≈ 8.4 million people; 3.3 % of all adults). This matches the CDC's published estimate, a sign the data handling is right.</p>
+<p><strong>2. The ML models clearly beat the clinical baseline.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th>ROC-AUC</th>
+  <th>ROC-AUC (weighted)</th>
+  <th>PR-AUC (weighted)</th>
+  <th>Brier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ADA-style score</td>
+  <td>0.735 ± 0.027</td>
+  <td>0.765 ± 0.026</td>
+  <td>0.099 ± 0.012</td>
+  <td>0.042</td>
+</tr>
+<tr>
+  <td>Logistic regression</td>
+  <td>0.806 ± 0.024</td>
+  <td><strong>0.835 ± 0.027</strong></td>
+  <td>0.164 ± 0.032</td>
+  <td>0.041</td>
+</tr>
+<tr>
+  <td>XGBoost</td>
+  <td>0.807 ± 0.026</td>
+  <td>0.838 ± 0.032</td>
+  <td>0.173 ± 0.037</td>
+  <td>0.041</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Mean ± SD over 25 folds. No-skill PR-AUC = prevalence = 0.038.</em> Logistic regression beats the ADA-style score in <strong>all 25 folds</strong> (+0.071 AUC).</p>
+<p><img src="results/figures/12_screening_auc.png" alt="Screening AUC by model" /></p>
+<p><strong>3. XGBoost is not better than logistic regression</strong> (+0.001 AUC; wins only 44 % of folds). With about 230 cases and mostly straightforward risk factors, the <strong>simpler, explainable model is preferred</strong>.</p>
+<p><strong>4. Practical screening value (survey-weighted):</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Refer the top…</th>
+  <th>Logistic regression finds</th>
+  <th>ADA-style score finds</th>
+  <th>Tests per case found (LR)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>20 %</td>
+  <td>64 % of cases</td>
+  <td>54 %</td>
+  <td>8.4</td>
+</tr>
+<tr>
+  <td>30 %</td>
+  <td><strong>78 %</strong></td>
+  <td>65 %</td>
+  <td>10.2</td>
+</tr>
+<tr>
+  <td>50 %</td>
+  <td>96 %</td>
+  <td>82 %</td>
+  <td>14.0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>5. What drives risk (adjusted odds ratios, logistic regression):</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Factor</th>
+  <th>OR (95 % CI)</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Non-Hispanic Asian (vs White)</td>
+  <td><strong>2.16</strong> (1.09–3.72)</td>
+  <td>Asian adults develop diabetes at lower BMI (see §13)</td>
+</tr>
+<tr>
+  <td>Age, per 18 years</td>
+  <td>2.00 (1.63–2.44)</td>
+  <td>Strongest continuous factor</td>
+</tr>
+<tr>
+  <td>Non-Hispanic Black (vs White)</td>
+  <td>1.84 (1.21–2.80)</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Mexican American (vs White)</td>
+  <td>1.71 (1.10–2.88)</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Resting pulse, per 12 bpm</td>
+  <td>1.39 (1.23–1.58)</td>
+  <td>Higher resting heart rate is linked to insulin resistance</td>
+</tr>
+<tr>
+  <td>Systolic BP, per 18 mmHg</td>
+  <td>1.31 (1.11–1.56)</td>
+  <td></td>
+</tr>
+<tr>
+  <td><strong>Born in the U.S.</strong></td>
+  <td><strong>0.48</strong> (0.31–0.70)</td>
+  <td>People born abroad have about <strong>2× the odds</strong> of <em>undiagnosed</em> diabetes, likely reflecting access to care</td>
+</tr>
+</tbody>
+</table></div>
+<p>Waist, waist-to-height ratio and BMI have wide intervals individually because they measure almost the same thing (collinearity), but together they carry strong signal.</p>
+<p><img src="results/figures/15_odds_ratios_undx_diabetes.png" alt="Odds ratios" /></p>
+<p><strong>6. SHAP ranks waist-to-height ratio first</strong>, ahead of age, systolic BP, waist and pulse; BMI ranks lower. <strong>Measuring the waist is more informative than BMI</strong> for screening.</p>
+<p><img src="results/figures/16_shap_beeswarm_undx_diabetes.png" alt="SHAP beeswarm" /></p>
+<p><strong>7. Calibration is good:</strong> predicted risks match observed rates up to about 10 %; the top decile is slightly over-predicted.</p>
+<p><img src="results/figures/14_calibration_undx_diabetes.png" alt="Calibration" /></p>
+<hr />
+<h2 id="12-notebook-04--metabolic-phenotypes"><a class="anchor" href="#12-notebook-04--metabolic-phenotypes">#</a>12. Notebook 04 · Metabolic phenotypes</h2>
+<p><a href="notebooks/04_metabolic_phenotypes.ipynb"><code>notebooks/04_metabolic_phenotypes.ipynb</code></a></p>
+<p><strong>Objective:</strong> find the &quot;metabolic risk clusters&quot; the title promises, using real clustering on <strong>continuous</strong> values, and connect them back to the rules.</p>
+<h3 id="process-2"><a class="anchor" href="#process-2">#</a>Process</h3>
+<pre class="mermaid">flowchart LR
+    A[&quot;Phenotype cohort&lt;br/&gt;2,986 adults&quot;] --&gt; B[&quot;9 inputs: BMI, waist, SBP, DBP,&lt;br/&gt;HbA1c, FPG, triglycerides, HDL,&lt;br/&gt;total cholesterol&quot;]
+    B --&gt; C[&quot;Log-transform skewed&lt;br/&gt;(HbA1c, FPG, TG) + standardize&quot;]
+    C --&gt; D[&quot;Choose k with&lt;br/&gt;Gaussian-mixture BIC → k = 4&quot;]
+    D --&gt; E[&quot;Survey-weighted k-means&lt;br/&gt;25 starts&quot;]
+    E --&gt; F[&quot;Name phenotypes&lt;br/&gt;from their centers&quot;]
+    E --&gt; G[&quot;Stability: 50 survey&lt;br/&gt;bootstraps → ARI&quot;]
+    F --&gt; H[&quot;Describe with age, sex, race,&lt;br/&gt;diagnosis + item enrichment (lift)&quot;]
+</pre>
+<p>Age, sex, race and diagnosis are <strong>not</strong> used to form clusters, only to describe them, so the groups reflect metabolism rather than demographics.</p>
+<h3 id="findings-2"><a class="anchor" href="#findings-2">#</a>Findings</h3>
+<p><strong>1. Four phenotypes:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Phenotype</th>
+  <th>% of U.S. adults</th>
+  <th>Profile</th>
+  <th>Diabetes</th>
+  <th>Undiagnosed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Lean, low-risk</strong></td>
+  <td>39.5 %</td>
+  <td>Below average on everything; youngest (mean age 41)</td>
+  <td>3.6 %</td>
+  <td>1.1 %</td>
+</tr>
+<tr>
+  <td><strong>Hypertensive</strong></td>
+  <td>20.4 %</td>
+  <td>BP 137/83 but <strong>high HDL</strong> (66) and normal glucose; older (57)</td>
+  <td>6.2 %</td>
+  <td>2.2 %</td>
+</tr>
+<tr>
+  <td><strong>Obese, dyslipidemic</strong></td>
+  <td>34.7 %</td>
+  <td>BMI 35, waist 115 cm, high triglycerides, low HDL, glucose only slightly up</td>
+  <td>17.8 %</td>
+  <td>6.7 %</td>
+</tr>
+<tr>
+  <td><strong>Hyperglycemic</strong></td>
+  <td>5.4 %</td>
+  <td>HbA1c 9.3 %, glucose 225; 84 % already know they have diabetes</td>
+  <td>100 %</td>
+  <td>16.3 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="results/figures/18_phenotype_centers.png" alt="Phenotype centers" /></p>
+<p><strong>2. Most undiagnosed diabetes is in the obese, dyslipidemic group, not the hyperglycemic one.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Phenotype</th>
+  <th>Share of all undiagnosed cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Lean, low-risk</td>
+  <td>10 %</td>
+</tr>
+<tr>
+  <td>Hypertensive</td>
+  <td>11 %</td>
+</tr>
+<tr>
+  <td><strong>Obese, dyslipidemic</strong></td>
+  <td><strong>57 %</strong></td>
+</tr>
+<tr>
+  <td>Hyperglycemic</td>
+  <td>22 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>This group's <em>average</em> blood sugar looks nearly normal, but it is large (35 % of adults) and 6–7 % of it has hidden diabetes, so it holds most undiagnosed cases. This is the key public-health finding of the extended analysis.</p>
+<p><img src="results/figures/20_phenotype_outcomes.png" alt="Phenotype outcomes" /></p>
+<p><strong>3. High blood pressure alone is not a diabetes phenotype.</strong> The Hypertensive group has high BP but good lipids and little diabetes. In the rules, high BP looked like a risk factor mainly because it often comes <em>together</em> with obesity.</p>
+<p><img src="results/figures/21_phenotype_enrichment.png" alt="Phenotype enrichment" /></p>
+<p><strong>4. The phenotypes are reproducible:</strong> median ARI 0.89 (5th–95th percentile 0.66–0.95). <strong>5. But they are regions of a continuum:</strong> the silhouette is low (≈ 0.18), so people blend gradually from one profile to the next, which is normal for biological measurements.</p>
+<hr />
+<h2 id="13-notebook-05--does-it-work-for-filipinos"><a class="anchor" href="#13-notebook-05--does-it-work-for-filipinos">#</a>13. Notebook 05 · Does it work for Filipinos?</h2>
+<p><a href="notebooks/05_asian_filipino_subgroup.ipynb"><code>notebooks/05_asian_filipino_subgroup.ipynb</code></a></p>
+<p><strong>Objective:</strong> check whether the findings and the screening model apply to Filipinos, as far as U.S. data allows.</p>
+<p><strong>The catch.</strong> NHANES does not survey the Philippines, and its public files do not identify Filipinos separately. Filipino Americans are counted in the <strong>Non-Hispanic Asian</strong> group (291 adults in the screening cohort, 19 with undiagnosed diabetes; three in four born outside the U.S.). This group is the closest available <strong>proxy</strong>.</p>
+<h3 id="process-3"><a class="anchor" href="#process-3">#</a>Process</h3>
+<pre class="mermaid">flowchart LR
+    A[&quot;Screening cohort&quot;] --&gt; B[&quot;Prevalence by group&lt;br/&gt;(domain-estimation CIs)&quot;]
+    A --&gt; C[&quot;BMI of people with&lt;br/&gt;undiagnosed diabetes&quot;]
+    A --&gt; D[&quot;Standard vs Asian&lt;br/&gt;BMI / waist cutoffs:&lt;br/&gt;sensitivity, flagged, PPV&quot;]
+    A --&gt; E[&quot;Out-of-fold model AUC +&lt;br/&gt;calibration per group&lt;br/&gt;(replicate-weight CIs)&quot;]
+</pre>
+<h3 id="findings-3"><a class="anchor" href="#findings-3">#</a>Findings</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Finding</th>
+  <th>Asian adults</th>
+  <th>White adults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Undiagnosed diabetes (weighted)</td>
+  <td>5.3 %</td>
+  <td>3.2 %</td>
+</tr>
+<tr>
+  <td>Median BMI of people with undiagnosed diabetes</td>
+  <td><strong>25.1</strong></td>
+  <td>34.0</td>
+</tr>
+<tr>
+  <td>Cases flagged by standard BMI ≥ 25</td>
+  <td><strong>53 %</strong></td>
+  <td>94 %</td>
+</tr>
+<tr>
+  <td>Cases flagged by Asian BMI ≥ 23</td>
+  <td>65 %</td>
+  <td>98 %</td>
+</tr>
+<tr>
+  <td>Cases flagged by Asian waist cutoff (90 / 80 cm)</td>
+  <td><strong>87 %</strong></td>
+  <td>94 %</td>
+</tr>
+<tr>
+  <td>Model AUC (95 % CI)</td>
+  <td>0.82 (0.67–0.93)</td>
+  <td>0.83</td>
+</tr>
+<tr>
+  <td>Predicted vs actual rate</td>
+  <td>4.5 % vs 5.3 %</td>
+  <td>3.4 % vs 3.2 %</td>
+</tr>
+<tr>
+  <td>Adjusted odds ratio vs White</td>
+  <td><strong>2.16</strong>, the highest of any group</td>
+  <td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="results/figures/24_bmi_among_cases.png" alt="BMI among people with undiagnosed diabetes" /></p>
+<p>The typical Asian adult with undiagnosed diabetes has a <strong>BMI of about 25</strong>, against 33–35 in every other group; close to half have a &quot;normal&quot; BMI. That is why the standard BMI cutoff misses about half of them.</p>
+<p><img src="results/figures/25_cutoff_sensitivity.png" alt="Cutoff sensitivity" /></p>
+<p>The Asian waist cutoff recovers most of the missed cases. The price is flagging more people (57 % of Asian adults instead of 22 %), which is usually acceptable for a cheap test like HbA1c.</p>
+<p><img src="results/figures/26_auc_by_group.png" alt="Model AUC by group" /></p>
+<p><strong>Practical message for Filipinos:</strong> a &quot;normal&quot; BMI does not rule out diabetes, and a waist measurement with Asian cutoffs is a better first check.</p>
+<p><strong>How to validate this in the Philippines:</strong> the DOST-FNRI <strong>Expanded National Nutrition Survey (ENNS)</strong> measures height, weight, waist, blood pressure and fasting blood sugar in a nationally representative sample of Filipinos. Its individual-level data can be requested from FNRI and run through the same pipeline.</p>
+<hr />
+<h2 id="14-how-the-pieces-fit-together"><a class="anchor" href="#14-how-the-pieces-fit-together">#</a>14. How the pieces fit together</h2>
+<pre class="mermaid">flowchart TD
+    A[&quot;01 · 'Obesity + glucose → HbA1c' (lift 6.4)&quot;] --&gt;|&quot;audit: definitional&quot;| B[&quot;02 · Age + low HDL / high TG / large waist → diabetes&lt;br/&gt;Obese &amp; large waist → undiagnosed diabetes&quot;]
+    B --&gt;|&quot;rules can't use continuous values or rare signals&quot;| C[&quot;03 · No-blood-test model, AUC 0.84&lt;br/&gt;waist-to-height, age, BP, pulse, birthplace, ethnicity&quot;]
+    C --&gt;|&quot;who are these people?&quot;| D[&quot;04 · 57 % of hidden diabetes is in the&lt;br/&gt;obese, dyslipidemic phenotype&quot;]
+    C --&gt;|&quot;does it work for Filipinos?&quot;| E[&quot;05 · Asian adults: diabetes at lower BMI;&lt;br/&gt;Asian waist cutoffs catch 87 %&quot;]
+    D --&gt; F[&quot;&lt;b&gt;One story:&lt;/b&gt; central obesity + poor lipids (insulin resistance)&lt;br/&gt;marks the people most at risk, and most hidden diabetes&lt;br/&gt;looks 'ordinary' on glucose alone&quot;]
+    E --&gt; F
+</pre>
+<h3 id="the-most-significant-findings"><a class="anchor" href="#the-most-significant-findings">#</a>The most significant findings</h3>
+<ol>
+<li><strong>The original top rules were true by definition.</strong> The six strongest rules (lift 6.1–6.4) only restate that the two ADA diabetes tests agree. Only 8 of the top 25 rules had a usable form.</li>
+<li><strong>Classic rule thresholds accept noise.</strong> About 1 in 10 rules passing support/lift thresholds would appear even in random data. FDR control plus the productive-rule test reduced 511 candidates to 59 trustworthy rules.</li>
+<li><strong>The strongest valid diabetes profile is age 60+ with low HDL:</strong> 49 % have diabetes, lift 3.2 (95 % CI 2.8–3.8).</li>
+<li><strong>About 23 % of U.S. adults with diabetes are undiagnosed</strong> (≈ 8.4 million).</li>
+<li><strong>A no-blood-test model detects undiagnosed diabetes with AUC 0.84</strong>, against 0.77 for an ADA-style score. Testing the top 30 % by risk finds about 78 % of cases.</li>
+<li><strong>Simple beats complex here:</strong> logistic regression performs as well as XGBoost.</li>
+<li><strong>Waist-to-height ratio is the strongest single screening signal</strong>, ahead of BMI.</li>
+<li><strong>Equity signals:</strong> adults born outside the U.S. have about 2× the odds of undiagnosed diabetes, and Asian adults about 2.2× the odds of White adults.</li>
+<li><strong>Four reproducible metabolic phenotypes</strong>, and <strong>57 % of undiagnosed diabetes is in the obese, dyslipidemic phenotype.</strong></li>
+<li><strong>High blood pressure without obesity and poor lipids carries little diabetes risk.</strong></li>
+<li><strong>Standard BMI cutoffs miss about half of Asian adults (incl. Filipino Americans) with undiagnosed diabetes</strong>; Asian waist cutoffs catch 87 %.</li>
+</ol>
+<hr />
+<h2 id="15-the-interactive-app"><a class="anchor" href="#15-the-interactive-app">#</a>15. The interactive app</h2>
+<p><a href="app/streamlit_app.py"><code>app/streamlit_app.py</code></a> · live at <a href="https://nhanes-metabolic-risk.streamlit.app">nhanes-metabolic-risk.streamlit.app</a></p>
+<h3 id="151-what-it-does"><a class="anchor" href="#151-what-it-does">#</a>15.1 What it does</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Tab</th>
+  <th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Risk screener</strong></td>
+  <td>Enter age, sex, race, height, weight, waist, blood pressure, pulse, household size, income range and education, then press <strong>Analyze my risk</strong>. See the estimated chance of undiagnosed diabetes and prediabetes, a status label, a suggested next step and a chart of what raises or lowers your estimate.</td>
+</tr>
+<tr>
+  <td><strong>Risk patterns</strong></td>
+  <td>Filter the weighted rules by outcome, minimum lift, &quot;verified only&quot; (significant and productive) and required risk factors. Interactive forest plot with 95 % CIs.</td>
+</tr>
+<tr>
+  <td><strong>Metabolic phenotypes</strong></td>
+  <td>Phenotype sizes and outcomes, an enrichment heatmap, and &quot;which phenotype am I closest to?&quot; (needs lab values).</td>
+</tr>
+<tr>
+  <td><strong>Model performance</strong></td>
+  <td>Cross-validation tables, AUC per race/ethnicity group with 95 % CIs, and standard vs Asian body-size cutoffs.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><img src="docs/images/app_form.png" alt="Form" /></td>
+  <td><img src="docs/images/app_results_us.png" alt="Results, US mode" /></td>
+</tr>
+<tr>
+  <td><em>The form. Results stay hidden until you press <strong>Analyze my risk</strong>.</em></td>
+  <td><em>Results: two risk cards, next step, drivers chart.</em></td>
+</tr>
+<tr>
+  <td><img src="docs/images/app_rules.png" alt="Risk patterns" /></td>
+  <td><img src="docs/images/app_performance.png" alt="Model performance" /></td>
+</tr>
+<tr>
+  <td><em>Risk patterns: verified rules with confidence intervals.</em></td>
+  <td><em>Model performance, including accuracy for each group.</em></td>
+</tr>
+<tr>
+  <td><img src="docs/images/app_phenotypes.png" alt="Phenotypes" /></td>
+  <td><img src="docs/images/app_dark.png" alt="Dark mode" /></td>
+</tr>
+<tr>
+  <td><em>Metabolic phenotypes.</em></td>
+  <td><em>Dark mode (sun / moon button, top right).</em></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="152-how-the-numbers-are-calculated"><a class="anchor" href="#152-how-the-numbers-are-calculated">#</a>15.2 How the numbers are calculated</h3>
+<pre class="mermaid">flowchart LR
+    I[&quot;Your inputs&quot;] --&gt; D[&quot;Derived: BMI, waist-to-height,&lt;br/&gt;income ÷ poverty line&quot;]
+    D --&gt; M[&quot;Saved model&lt;br/&gt;models/screening_*.joblib&quot;]
+    M --&gt; P[&quot;Estimated chance p&quot;]
+    B[&quot;Average for comparison group&lt;br/&gt;(all adults or Asian adults)&quot;] --&gt; R[&quot;Ratio = p ÷ average&quot;]
+    P --&gt; R
+    R --&gt; S[&quot;Status label + next step&quot;]
+    M --&gt; X[&quot;Per-factor contributions&lt;br/&gt;(logistic regression)&quot;]
+</pre>
+<ul>
+<li><strong>Estimated chance:</strong> the selected model's predicted probability for someone with your inputs. It is the share of people <em>like you</em> in NHANES who had the condition without being told, not a diagnosis.</li>
+<li><strong>Status label:</strong> your estimate divided by the comparison-group average: <strong>Lower than average</strong> (&lt; 0.75×), <strong>About average</strong> (0.75–1.5×), <strong>Elevated</strong> (1.5–3×), <strong>High</strong> (≥ 3×). Each label has an icon and text, never color alone.</li>
+<li><strong>Next step:</strong> elevated or high → suggests asking about an HbA1c or fasting glucose test; otherwise the ADA advice to screen all adults from age 35 every 3 years.</li>
+<li><strong>Drivers chart:</strong> each input's contribution to the log-odds (coefficient × standardized value) compared with an average adult, from the logistic regression.</li>
+<li><strong>Income (US mode):</strong> household size and a yearly income range are converted to the income-to-poverty ratio with the 2023 HHS poverty guideline: line = $14,580 + $5,140 × (household size − 1); ratio = range midpoint ÷ line, capped at 5. &quot;Prefer not to say&quot; leaves it blank, and the model fills in the survey median.</li>
+</ul>
+<h3 id="153-filipino--asian-mode"><a class="anchor" href="#153-filipino--asian-mode">#</a>15.3 Filipino / Asian mode</h3>
+<p>The <strong>US adults / Filipino / Asian</strong> switch in the header changes the screener. The mode shows as a badge next to the title and is kept in the URL (<code>?mode=filipino</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th></th>
+  <th>US adults mode</th>
+  <th>Filipino / Asian mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Race / ethnicity</td>
+  <td>Chosen from six groups</td>
+  <td>Fixed to Asian (model's &quot;Non-Hispanic Asian&quot; group)</td>
+</tr>
+<tr>
+  <td>Birthplace question</td>
+  <td>&quot;Born in the US?&quot;</td>
+  <td>&quot;Where were you born?&quot; (Philippines / outside the US, or United States)</td>
+</tr>
+<tr>
+  <td>Income</td>
+  <td>Yearly, U.S. dollars, ÷ HHS poverty line</td>
+  <td><strong>Monthly, pesos</strong>, ÷ <strong>PSA poverty line</strong> (₱13,873 a month for a family of five, 2023, so ₱2,775 per person)</td>
+</tr>
+<tr>
+  <td>Default household size</td>
+  <td>2</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>Body-size labels</td>
+  <td>BMI 25 / 30; waist 102 / 88 cm</td>
+  <td><strong>BMI 23 / 25; waist 90 / 80 cm</strong></td>
+</tr>
+<tr>
+  <td>Comparison average</td>
+  <td>All never-diagnosed adults (3.8 %)</td>
+  <td><strong>Never-diagnosed Asian adults (5.3 %)</strong></td>
+</tr>
+<tr>
+  <td>Extra advice</td>
+  <td>none</td>
+  <td>If BMI ≥ 23: the ADA tests Asian adults from BMI 23, and Asian ancestry is itself a risk factor, so an FBS or HbA1c test is worth asking about</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>The peso income is converted to &quot;multiple of the national poverty line&quot;, which plays the same role as the U.S. ratio the model learned from. It is an approximation, and the mode is labelled <strong>not yet validated in the Philippines</strong>.</p>
+</blockquote>
+<h3 id="154-design-notes"><a class="anchor" href="#154-design-notes">#</a>15.4 Design notes</h3>
+<ul>
+<li><strong>Analyze button as a clear boundary:</strong> results appear only after pressing it, followed by a short loading state, a toast and an automatic scroll to the results.</li>
+<li><strong>Colors:</strong> dodger blue (<code>#1E90FF</code>) for interface accents, very light grays for surfaces, lilac and orange for data. Status colors are reserved for the four risk labels.</li>
+<li><strong>Square corners</strong>, line icons, light and dark themes (<code>.streamlit/config.toml</code>), and a content width of about 60 % on large screens.</li>
+<li><strong>Privacy:</strong> inputs stay in the browser session; nothing is stored or sent anywhere.</li>
+</ul>
+<hr />
+<h2 id="16-code-architecture"><a class="anchor" href="#16-code-architecture">#</a>16. Code architecture</h2>
+<h3 id="161-modules"><a class="anchor" href="#161-modules">#</a>16.1 Modules</h3>
+<pre class="mermaid">flowchart TD
+    CFG[&quot;config.py&lt;br/&gt;paths · thresholds&quot;] --&gt; DATA[&quot;data.py&lt;br/&gt;load · merge · cohorts&quot;]
+    CFG --&gt; FEAT[&quot;features.py&lt;br/&gt;yes/no items&quot;]
+    DATA --&gt; FEAT
+    FEAT --&gt; RULES[&quot;rules.py&lt;br/&gt;weighted mining · bootstrap ·&lt;br/&gt;FDR · productive · permutation&quot;]
+    DATA --&gt; MOD[&quot;modeling.py&lt;br/&gt;ADA score · LR · XGBoost · CV&quot;]
+    DATA --&gt; CLU[&quot;clustering.py&lt;br/&gt;weighted k-means · k selection ·&lt;br/&gt;stability · profiles&quot;]
+    MOD --&gt; SUB[&quot;subgroups.py&lt;br/&gt;per-group AUC · cutoffs&quot;]
+    RULES --&gt; SUB
+    PLOTS[&quot;plots.py&lt;br/&gt;shared chart style&quot;]
+    RULES --&gt; PIPE[&quot;scripts/run_pipeline.py&quot;]
+    MOD --&gt; PIPE
+    CLU --&gt; PIPE
+    SUB --&gt; PIPE
+    PIPE --&gt; OUT[&quot;results/*.csv&lt;br/&gt;models/*.joblib&quot;]
+    OUT --&gt; APP[&quot;app/streamlit_app.py&quot;]
+    OUT --&gt; NB[&quot;notebooks 02–05&quot;]
+    PLOTS --&gt; NB
+</pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Module</th>
+  <th>Key functions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>config.py</code></td>
+  <td><code>NHANES_FILES</code>, <code>RACE_LABELS</code>, every clinical threshold, <code>RANDOM_STATE = 42</code></td>
+</tr>
+<tr>
+  <td><code>data.py</code></td>
+  <td><code>download_raw()</code>, <code>load_merged()</code>, <code>add_derived_measures()</code>, <code>fasting_cohort()</code>, <code>screening_cohort()</code></td>
+</tr>
+<tr>
+  <td><code>features.py</code></td>
+  <td><code>build_items()</code>, <code>RISK_ITEMS</code>, <code>OUTCOME_ITEMS</code>, <code>EXCLUSIVE_GROUPS</code>, <code>label()</code></td>
+</tr>
+<tr>
+  <td><code>rules.py</code></td>
+  <td><code>mine_rules()</code>, <code>rao_wu_replicate_weights()</code>, <code>bootstrap_rules()</code>, <code>benjamini_hochberg()</code>, <code>flag_productive()</code>, <code>permutation_null()</code></td>
+</tr>
+<tr>
+  <td><code>modeling.py</code></td>
+  <td><code>ada_style_score()</code>, <code>make_logistic()</code>, <code>XGBWithRace</code>, <code>cross_validate()</code>, <code>summarize_cv()</code>, <code>screening_table()</code>, <code>calibration()</code></td>
+</tr>
+<tr>
+  <td><code>clustering.py</code></td>
+  <td><code>PhenotypeModel</code>, <code>select_k()</code>, <code>bootstrap_stability()</code>, <code>weighted_profile()</code>, <code>item_enrichment()</code></td>
+</tr>
+<tr>
+  <td><code>subgroups.py</code></td>
+  <td><code>subgroup_performance()</code>, <code>bmi_cutoff_table()</code>, <code>bmi_among_cases()</code>, <code>weighted_quantile()</code></td>
+</tr>
+<tr>
+  <td><code>plots.py</code></td>
+  <td><code>set_style()</code>, <code>forest()</code>, <code>savefig()</code>, shared palettes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="162-the-pipeline"><a class="anchor" href="#162-the-pipeline">#</a>16.2 The pipeline</h3>
+<p><code>python scripts/run_pipeline.py</code> rebuilds every table and model the notebooks and app read (about 45 seconds). <code>--download</code> fetches raw data first; <code>--fast</code> uses fewer bootstrap and CV repeats for quick testing (do not keep its outputs).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Output</th>
+  <th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>results/rules_weighted.csv</code></td>
+  <td>All 511 candidate rules: weighted support, confidence, lift, CIs, p and q values, stability, productive flag</td>
+</tr>
+<tr>
+  <td><code>results/rules_significant.csv</code></td>
+  <td>The 59 rules with q &lt; 0.05 that are productive</td>
+</tr>
+<tr>
+  <td><code>results/rules_permutation_null.csv</code></td>
+  <td>Rules passing the classic filter in each of 200 shuffles</td>
+</tr>
+<tr>
+  <td><code>results/screening_cv_folds.csv</code>, <code>screening_cv_summary.csv</code></td>
+  <td>Per-fold and summarized CV metrics for every model and outcome</td>
+</tr>
+<tr>
+  <td><code>results/screening_subgroups.csv</code></td>
+  <td>AUC (95 % CI), prevalence and mean prediction per race/ethnicity group</td>
+</tr>
+<tr>
+  <td><code>results/asian_bmi_cutoffs.csv</code>, <code>bmi_among_cases.csv</code></td>
+  <td>Cutoff sensitivity / flagged / PPV; BMI of people with undiagnosed diabetes</td>
+</tr>
+<tr>
+  <td><code>results/cluster_selection.csv</code>, <code>cluster_profiles.csv</code>, <code>cluster_enrichment.csv</code></td>
+  <td>BIC and silhouette by k; weighted phenotype profiles; item lift per phenotype</td>
+</tr>
+<tr>
+  <td><code>results/cohorts.json</code></td>
+  <td>Cohort sizes</td>
+</tr>
+<tr>
+  <td><code>models/screening_undx_diabetes.joblib</code>, <code>screening_undx_dysglycemia.joblib</code></td>
+  <td>Final logistic regression and XGBoost models with metadata (prevalence overall and by race)</td>
+</tr>
+<tr>
+  <td><code>models/phenotypes.joblib</code></td>
+  <td>Fitted phenotype model</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="163-tests"><a class="anchor" href="#163-tests">#</a>16.3 Tests</h3>
+<p><code>python -m pytest -q</code> runs 11 tests on <strong>synthetic data</strong> (no NHANES files needed):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Test</th>
+  <th>Checks that…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>test_unit_weights_match_mlxtend</code></td>
+  <td>With equal weights, the custom miner gives exactly mlxtend's support, confidence and lift</td>
+</tr>
+<tr>
+  <td><code>test_weights_change_support</code></td>
+  <td>Weights actually change support</td>
+</tr>
+<tr>
+  <td><code>test_exclusive_groups_never_combined</code></td>
+  <td>Two age bands never appear in one rule</td>
+</tr>
+<tr>
+  <td><code>test_benjamini_hochberg_known_values</code></td>
+  <td>BH q-values match hand-computed values</td>
+</tr>
+<tr>
+  <td><code>test_rao_wu_two_psu_strata</code></td>
+  <td>Replicate weights behave correctly with 2 PSUs per stratum</td>
+</tr>
+<tr>
+  <td><code>test_productive_flags_passenger_items</code></td>
+  <td>A pure-noise item is flagged as a passenger</td>
+</tr>
+<tr>
+  <td><code>test_outcome_items_are_mutually_exclusive</code></td>
+  <td>Each person has exactly one glycemic status</td>
+</tr>
+<tr>
+  <td><code>test_ada_style_score</code></td>
+  <td>The points score matches the published rules</td>
+</tr>
+<tr>
+  <td><code>test_cluster_names_unique</code></td>
+  <td>Phenotype names are unique</td>
+</tr>
+<tr>
+  <td><code>test_weighted_quantile_and_cutoff_yield</code></td>
+  <td>Weighted median, sensitivity and PPV are correct</td>
+</tr>
+<tr>
+  <td><code>test_asian_cutoffs_are_lower</code></td>
+  <td>Asian BMI and waist cutoffs are below the standard ones</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="17-reproducing-the-project-step-by-step"><a class="anchor" href="#17-reproducing-the-project-step-by-step">#</a>17. Reproducing the project step by step</h2>
+<h3 id="171-set-up-the-environment-python-312"><a class="anchor" href="#171-set-up-the-environment-python-312">#</a>17.1 Set up the environment (Python 3.12)</h3>
+<pre><code class="language-bash">git clone https://github.com/magneofico/CSC172-AssociationMining-Senyahan.git
+cd CSC172-AssociationMining-Senyahan
+python3.12 -m venv ml_nhnes
+source ml_nhnes/bin/activate          # Windows: ml_nhnes\Scripts\activate
+pip install -r requirements.txt
+python -m ipykernel install --user --name nhnes-ml --display-name &quot;Python (nhnes-ml)&quot;
+</code></pre>
+<h3 id="172-build-everything"><a class="anchor" href="#172-build-everything">#</a>17.2 Build everything</h3>
+<pre><code class="language-bash">python scripts/run_pipeline.py --download   # downloads 9 NHANES files, rebuilds results/ and models/
+python -m pytest -q                         # 11 tests
+streamlit run app/streamlit_app.py          # opens http://localhost:8501
+</code></pre>
+<h3 id="173-read-the-notebooks"><a class="anchor" href="#173-read-the-notebooks">#</a>17.3 Read the notebooks</h3>
+<p>Open <code>notebooks/01</code> → <code>05</code> in order with the <strong>Python (nhnes-ml)</strong> kernel (already set in each notebook). Notebooks 02–05 read the pipeline's outputs, so run the pipeline first.</p>
+<h3 id="174-troubleshooting"><a class="anchor" href="#174-troubleshooting">#</a>17.4 Troubleshooting</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Symptom</th>
+  <th>Cause</th>
+  <th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>pip install</code> tries to <strong>build pyreadstat</strong> and fails</td>
+  <td>The terminal is using a different Python (for example Anaconda's) because the virtual environment was moved and its activate script points to the old folder</td>
+  <td>Recreate the venv in the current folder, or run <code>deactivate; source ml_nhnes/bin/activate; hash -r</code> and check <code>which python</code></td>
+</tr>
+<tr>
+  <td><code>ModuleNotFoundError: No module named 'xgboost'</code></td>
+  <td>Same: the wrong Python is running</td>
+  <td>Run <code>ml_nhnes/bin/python scripts/run_pipeline.py</code>; the script also prints which interpreter it is using</td>
+</tr>
+<tr>
+  <td>Notebook can't import <code>xgboost</code> / <code>nhanes_ml</code></td>
+  <td>The notebook is using another kernel</td>
+  <td>Select <strong>Python (nhnes-ml)</strong> in the kernel picker</td>
+</tr>
+<tr>
+  <td>App says model or result files are missing</td>
+  <td>The pipeline hasn't been run</td>
+  <td><code>python scripts/run_pipeline.py</code></td>
+</tr>
+<tr>
+  <td>App theme or layout looks old</td>
+  <td>Streamlit reads <code>.streamlit/config.toml</code> only at startup</td>
+  <td>Stop and restart <code>streamlit run</code> from the project root</td>
+</tr>
+<tr>
+  <td>Numbers differ slightly from this README</td>
+  <td>A <code>--fast</code> run overwrote the outputs</td>
+  <td>Run the full pipeline again</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="18-deploying-the-app-for-free"><a class="anchor" href="#18-deploying-the-app-for-free">#</a>18. Deploying the app for free</h2>
+<p>The app runs on <strong>Streamlit Community Cloud</strong> (free; public link; the app sleeps after a few days without visitors and wakes in about 30 seconds).</p>
+<pre class="mermaid">flowchart LR
+    G[&quot;GitHub repo&lt;br/&gt;(app/, src/, models/, results/)&quot;] --&gt; C[&quot;share.streamlit.io&lt;br/&gt;sign in with GitHub&quot;]
+    C --&gt; D[&quot;Create app&lt;br/&gt;main file: app/streamlit_app.py&lt;br/&gt;Python 3.12&quot;]
+    D --&gt; U[&quot;Public link&lt;br/&gt;*.streamlit.app&quot;]
+</pre>
+<ol>
+<li>Make sure <code>app/</code>, <code>src/</code>, <code>models/</code>, <code>results/</code> and <code>.streamlit/</code> are on GitHub. The raw NHANES data is <strong>not</strong> needed; the app reads only the saved models and result tables.</li>
+<li>Go to <a href="https://share.streamlit.io">share.streamlit.io</a> and sign in with GitHub.</li>
+<li><strong>Create app</strong> → choose this repository, the branch (<code>main</code>), and main file <code>app/streamlit_app.py</code>.</li>
+<li>Set the app URL to <code>nhanes-metabolic-risk</code> (or any free name) and, under <strong>Advanced settings</strong>, choose <strong>Python 3.12</strong>.</li>
+<li>Click <strong>Deploy</strong>. Dependencies come from <a href="app/requirements.txt"><code>app/requirements.txt</code></a>, which pins the exact package versions used to train the saved models; saved scikit-learn and XGBoost models only load reliably with the same versions.</li>
+</ol>
+<p>After pushing new commits to the branch, the app redeploys automatically. If you retrain models with newer packages, update the pins in <code>app/requirements.txt</code> too.</p>
+<hr />
+<h2 id="19-questions-a-reviewer-might-ask"><a class="anchor" href="#19-questions-a-reviewer-might-ask">#</a>19. Questions a reviewer might ask</h2>
+<p><strong>&quot;Why not just use mlxtend like before?&quot;</strong>
+mlxtend cannot apply survey weights, restrict items to one side of a rule, or compute confidence intervals. The custom miner gives identical numbers to mlxtend when weights are equal (a unit test checks this) and adds those features.</p>
+<p><strong>&quot;Why did you drop the confidence ≥ 0.6 threshold?&quot;</strong>
+Diabetes affects about 15 % of adults, so even a group with <em>three times</em> the normal rate rarely reaches 60 %. That threshold only lets through common outcomes, which is why the original list was dominated by normal HbA1c and demographic rules. Lift plus a significance test is the fairer criterion.</p>
+<p><strong>&quot;Why is the ADA baseline called 'partial'?&quot;</strong>
+The full ADA risk test also uses family history, physical activity and gestational diabetes, which are not in the selected NHANES files. The comparison is slightly unfair to the ADA score, and the notebook says so.</p>
+<p><strong>&quot;Why weight the evaluation but not the training?&quot;</strong>
+Weighted metrics answer &quot;how well would this work in the U.S. population?&quot; Training unweighted is common practice and more stable with few cases. Weighted training is listed as future work.</p>
+<p><strong>&quot;Why logistic regression over XGBoost if XGBoost has a higher AUC?&quot;</strong>
+The difference (+0.001) is far smaller than the fold-to-fold variation (± 0.03), XGBoost wins only 44 % of folds, and logistic regression gives odds ratios that can be explained to a patient or clinician.</p>
+<p><strong>&quot;Are the clusters real?&quot;</strong>
+They are reproducible (ARI 0.89 under resampling) and clinically interpretable, but the low silhouette shows they are regions of a continuum, not distinct diseases. That is why they are called <em>phenotypes</em>.</p>
+<p><strong>&quot;Can this be used for Filipinos?&quot;</strong>
+Only with care. NHANES has no Philippine data and does not separate Filipinos from other Asian Americans, so notebook 05 uses U.S. Asian adults as a proxy. The model works about as well for them as for everyone, and the app's Filipino / Asian mode applies Asian cutoffs and an Asian comparison group, but it has not been validated in the Philippines. The FNRI ENNS data would allow that.</p>
+<p><strong>&quot;Does any of this prove causation?&quot;</strong>
+No. NHANES is cross-sectional (one snapshot in time), so every result describes co-occurrence or prediction, not cause and effect.</p>
+<hr />
+<h2 id="20-limitations"><a class="anchor" href="#20-limitations">#</a>20. Limitations</h2>
+<ul>
+<li><strong>Single lab test:</strong> &quot;lab-confirmed diabetes&quot; uses one HbA1c or glucose result; a clinical diagnosis needs confirmation, so some cases are false positives.</li>
+<li><strong>No medication data:</strong> treated people look healthier than they would untreated; the Hyperglycemic group's HbA1c is measured <em>under</em> treatment.</li>
+<li><strong>Missing risk factors:</strong> no family history or physical activity.</li>
+<li><strong>Internal validation only:</strong> cross-validated within NHANES 2021–2023, not tested on another survey cycle or population.</li>
+<li><strong>Few design degrees of freedom:</strong> 15, so survey-based intervals are wider than the sample size suggests.</li>
+<li><strong>Self-reported diagnosis:</strong> being &quot;told&quot; about diabetes depends on access to healthcare.</li>
+<li><strong>Discretization:</strong> rules depend on where continuous values are cut into categories.</li>
+<li><strong>Filipinos are not identified:</strong> the Asian subgroup (291 adults, 19 cases) is a proxy; peso income is converted to the U.S. income measure only approximately.</li>
+<li><strong>Cross-sectional design:</strong> no causal conclusions.</li>
+</ul>
+<hr />
+<h2 id="21-future-work"><a class="anchor" href="#21-future-work">#</a>21. Future work</h2>
+<ol>
+<li><strong>Validate in the Philippines</strong> with DOST-FNRI ENNS data, and retrain a Filipino-specific screening model.</li>
+<li><strong>External validation</strong> on the next NHANES cycle.</li>
+<li><strong>Survey-weighted training</strong> and a comparison with the current unweighted training.</li>
+<li><strong>Add family history and physical activity</strong> (NHANES <code>MCQ</code> and <code>PAQ</code> files) to complete the ADA baseline.</li>
+<li><strong>Medication-adjusted phenotypes</strong> using the prescription-medication file.</li>
+<li><strong>Waist-first screening rule</strong> for Asian adults, tested prospectively.</li>
+</ol>
+<hr />
+<h2 id="22-project-structure"><a class="anchor" href="#22-project-structure">#</a>22. Project structure</h2>
+<pre><code>.
+├── README.md / README.html        this document (Markdown and formatted HTML)
+├── requirements.txt               full environment (notebooks, pipeline, app, tests)
+├── .streamlit/config.toml         app theme (light + dark)
+├── app/
+│   ├── streamlit_app.py           interactive app
+│   └── requirements.txt           pinned packages for Streamlit Community Cloud
+├── data/
+│   ├── raw/                       NHANES .xpt files (git-ignored; --download fetches them)
+│   └── processed/                 cleaned CSVs from notebook 01
+├── docs/images/                   app screenshots used in this README
+├── models/                        fitted screening and phenotype models (.joblib)
+├── notebooks/
+│   ├── 01_nhanes_overview.ipynb                 original study: EDA + Apriori
+│   ├── 02_rigorous_association_rules.ipynb      weighted, tested rules
+│   ├── 03_undiagnosed_diabetes_screening.ipynb  no-blood-test screening model
+│   ├── 04_metabolic_phenotypes.ipynb            clustering into 4 phenotypes
+│   └── 05_asian_filipino_subgroup.ipynb         Asian / Filipino subgroup
+├── results/
+│   ├── *.csv                      rule tables, CV metrics, subgroup and phenotype tables
+│   ├── *.png                      notebook 01 figures
+│   └── figures/                   notebooks 02–05 figures (07–26)
+├── scripts/
+│   ├── run_pipeline.py            rebuilds results/ and models/
+│   └── build_readme_html.py       regenerates README.html from README.md
+├── src/nhanes_ml/                 shared code (config, data, features, rules, modeling,
+│                                  clustering, subgroups, plots)
+└── tests/test_core.py             11 unit tests on synthetic data
+</code></pre>
+<hr />
+<h2 id="video-presentation"><a class="anchor" href="#video-presentation">#</a>Video Presentation</h2>
+<p><a href="https://youtu.be/LsGlNTCdXCc">Watch the video presentation. <strong>Click Here</strong>.</a></p>
+<hr />
+<h2 id="appendix"><a class="anchor" href="#appendix">#</a>Appendix</h2>
+<h3 id="a-results-files"><a class="anchor" href="#a-results-files">#</a>A. Results files</h3>
+<ul>
+<li><strong>Original top rules:</strong> <a href="results/top_25_metabolic_rules.csv">results/top_25_metabolic_rules.csv</a></li>
+<li>Weighted rules with CIs, q-values and stability: <a href="results/rules_weighted.csv">results/rules_weighted.csv</a> · significant subset: <a href="results/rules_significant.csv">results/rules_significant.csv</a> · permutation null: <a href="results/rules_permutation_null.csv">results/rules_permutation_null.csv</a></li>
+<li>Screening cross-validation: <a href="results/screening_cv_summary.csv">results/screening_cv_summary.csv</a> · per fold: <a href="results/screening_cv_folds.csv">results/screening_cv_folds.csv</a></li>
+<li>Subgroup performance: <a href="results/screening_subgroups.csv">results/screening_subgroups.csv</a> · body-size cutoffs: <a href="results/asian_bmi_cutoffs.csv">results/asian_bmi_cutoffs.csv</a> · BMI of cases: <a href="results/bmi_among_cases.csv">results/bmi_among_cases.csv</a></li>
+<li>Phenotypes: <a href="results/cluster_selection.csv">selection</a> · <a href="results/cluster_profiles.csv">profiles</a> · <a href="results/cluster_enrichment.csv">enrichment</a></li>
+</ul>
+<h3 id="b-figure-index"><a class="anchor" href="#b-figure-index">#</a>B. Figure index</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Figure</th>
+  <th>Notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>07</td>
+  <td><a href="results/figures/07_weighted_vs_unweighted_prevalence.png">Weighted vs unweighted prevalence</a></td>
+  <td>02</td>
+</tr>
+<tr>
+  <td>08</td>
+  <td><a href="results/figures/08_permutation_null.png">Permutation null</a></td>
+  <td>02</td>
+</tr>
+<tr>
+  <td>09</td>
+  <td><a href="results/figures/09_forest_diabetes.png">Forest plot, diabetes rules</a></td>
+  <td>02</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><a href="results/figures/10_forest_normal.png">Forest plot, normal-glycemia rules</a></td>
+  <td>02</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><a href="results/figures/11_weighted_vs_unweighted_lift.png">Weighted vs unweighted lift</a></td>
+  <td>02</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><a href="results/figures/12_screening_auc.png">AUC by model</a></td>
+  <td>03</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><a href="results/figures/13_roc_pr_undx_diabetes.png">ROC and PR curves</a></td>
+  <td>03</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><a href="results/figures/14_calibration_undx_diabetes.png">Calibration</a></td>
+  <td>03</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><a href="results/figures/15_odds_ratios_undx_diabetes.png">Odds ratios</a></td>
+  <td>03</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><a href="results/figures/16_shap_beeswarm_undx_diabetes.png">SHAP beeswarm</a></td>
+  <td>03</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><a href="results/figures/17_cluster_selection.png">Choosing k</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><a href="results/figures/18_phenotype_centers.png">Phenotype centers</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><a href="results/figures/19_phenotypes_pca.png">Phenotypes in PCA space</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><a href="results/figures/20_phenotype_outcomes.png">Phenotype outcomes</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><a href="results/figures/21_phenotype_enrichment.png">Phenotype enrichment</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><a href="results/figures/22_phenotype_stability.png">Phenotype stability</a></td>
+  <td>04</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><a href="results/figures/23_prevalence_by_group.png">Prevalence by group</a></td>
+  <td>05</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><a href="results/figures/24_bmi_among_cases.png">BMI among undiagnosed cases</a></td>
+  <td>05</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><a href="results/figures/25_cutoff_sensitivity.png">Cutoff sensitivity</a></td>
+  <td>05</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><a href="results/figures/26_auc_by_group.png">AUC by group</a></td>
+  <td>05</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="c-references"><a class="anchor" href="#c-references">#</a>C. References</h3>
+<ul>
+<li>Centers for Disease Control and Prevention, National Center for Health Statistics. <em>National Health and Nutrition Examination Survey 2021–2023</em> data and documentation. <a href="https://wwwn.cdc.gov/nchs/nhanes/">https://wwwn.cdc.gov/nchs/nhanes/</a></li>
+<li>American Diabetes Association. <em>Standards of Care in Diabetes</em>: Classification and Diagnosis; Screening for Type 2 Diabetes (including BMI ≥ 23 for Asian Americans).</li>
+<li>WHO Expert Consultation (2004). Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies. <em>The Lancet</em>, 363, 157–163.</li>
+<li>International Diabetes Federation (2006). <em>The IDF consensus worldwide definition of the metabolic syndrome</em> (ethnicity-specific waist cutoffs).</li>
+<li>NCEP Expert Panel (2001). Third Report of the National Cholesterol Education Program Adult Treatment Panel (ATP III).</li>
+<li>Whelton, P. K., et al. (2018). 2017 ACC/AHA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults. <em>Hypertension</em>, 71, e13–e115.</li>
+<li>U.S. Department of Health and Human Services. <em>2023 Poverty Guidelines</em>.</li>
+<li>Philippine Statistics Authority. <em>2023 Full-Year Official Poverty Statistics of the Philippines</em>.</li>
+<li>Agrawal, R., &amp; Srikant, R. (1994). Fast algorithms for mining association rules. <em>Proc. VLDB</em>.</li>
+<li>Webb, G. I. (2007). Discovering significant patterns. <em>Machine Learning</em>, 68, 1–33.</li>
+<li>Rao, J. N. K., &amp; Wu, C. F. J. (1988). Resampling inference with complex survey data. <em>JASA</em>, 83, 231–241.</li>
+<li>Benjamini, Y., &amp; Hochberg, Y. (1995). Controlling the false discovery rate. <em>JRSS B</em>, 57, 289–300.</li>
+<li>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. <em>Proc. KDD</em>.</li>
+<li>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <em>NeurIPS</em>.</li>
+</ul>
+
+  <footer>Generated from README.md by <code>scripts/build_readme_html.py</code>. Educational project, not medical advice.</footer>
+  </article></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  var theme = document.documentElement.dataset.theme;
+  var btn = document.getElementById("theme-btn");
+  btn.textContent = theme === "dark" ? "\u2600 Light" : "\u263E Dark";
+  btn.onclick = function () {
+    localStorage.setItem("readme-theme", theme === "dark" ? "light" : "dark");
+    location.reload();
+  };
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: true, securityLevel: "loose", theme: theme === "dark" ? "dark" : "default",
+      themeVariables: { fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', fontSize: "15px", primaryColor: theme === "dark" ? "#1b2a3a" : "#e8f3ff",
+        primaryBorderColor: "#1E90FF", lineColor: theme === "dark" ? "#9aa4af" : "#5f6b78" } });
+  }
+  var toc = document.getElementById("toc");
+  document.getElementById("menu-btn").onclick = function () { toc.classList.toggle("open"); };
+  toc.addEventListener("click", function (e) { if (e.target.tagName === "A") toc.classList.remove("open"); });
+  var links = [].slice.call(toc.querySelectorAll("a"));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var y = window.scrollY + 90, idx = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetTop <= y) idx = i; });
+    links.forEach(function (a, i) { a.classList.toggle("active", i === idx); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>
