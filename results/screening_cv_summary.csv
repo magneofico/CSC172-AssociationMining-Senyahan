@@ -1,0 +1,7 @@
+model,roc_auc,roc_auc_weighted,pr_auc,pr_auc_weighted,brier,target
+ADA-style score,0.735 ± 0.027,0.765 ± 0.026,0.102 ± 0.015,0.099 ± 0.012,0.042 ± 0.001,undx_diabetes
+Logistic regression,0.806 ± 0.024,0.835 ± 0.027,0.155 ± 0.028,0.164 ± 0.032,0.041 ± 0.001,undx_diabetes
+XGBoost,0.807 ± 0.026,0.838 ± 0.032,0.153 ± 0.026,0.173 ± 0.037,0.041 ± 0.001,undx_diabetes
+ADA-style score,0.714 ± 0.012,0.715 ± 0.020,0.622 ± 0.014,0.588 ± 0.018,0.213 ± 0.004,undx_dysglycemia
+Logistic regression,0.736 ± 0.013,0.736 ± 0.022,0.671 ± 0.019,0.639 ± 0.021,0.207 ± 0.005,undx_dysglycemia
+XGBoost,0.736 ± 0.012,0.734 ± 0.020,0.671 ± 0.016,0.638 ± 0.021,0.207 ± 0.005,undx_dysglycemia
