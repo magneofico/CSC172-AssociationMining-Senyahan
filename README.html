@@ -212,8 +212,8 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>The app</strong> turns these results into a risk screener with a Filipino / Asian mode:</p>
-<p><img src="docs/images/app_results_filipino.png" alt="Risk screener results, Filipino / Asian mode" /></p>
+<p><strong>The app</strong> turns these results into a plain-language diabetes risk check, with a Filipino / Asian version:</p>
+<p><img src="docs/images/app_results_filipino.png" alt="Diabetes Risk Check result, Filipino / Asian version" /></p>
 <h3 id="project-map"><a class="anchor" href="#project-map">#</a>Project map</h3>
 <pre class="mermaid">flowchart LR
     A[&quot;CDC NHANES 2021–2023&lt;br/&gt;9 public .xpt files&quot;] --&gt; B[&quot;src/nhanes_ml&lt;br/&gt;load · merge · derive&quot;]
@@ -1698,7 +1698,18 @@ Higher conviction suggests stronger directional dependency.</p>
 <hr />
 <h2 id="15-the-interactive-app"><a class="anchor" href="#15-the-interactive-app">#</a>15. The interactive app</h2>
 <p><a href="app/streamlit_app.py"><code>app/streamlit_app.py</code></a> · live at <a href="https://nhanes-metabolic-risk.streamlit.app">nhanes-metabolic-risk.streamlit.app</a></p>
-<h3 id="151-what-it-does"><a class="anchor" href="#151-what-it-does">#</a>15.1 What it does</h3>
+<h3 id="151-who-it-is-written-for"><a class="anchor" href="#151-who-it-is-written-for">#</a>15.1 Who it is written for</h3>
+<p>The app is written for <strong>ordinary adults, roughly in their 40s to 60s</strong>, not for statisticians. This is the age when diabetes screening starts to matter, and many people in this group find dense charts and jargon off-putting. So the app:</p>
+<ul>
+<li>uses <strong>larger text</strong> (17 px base) and full-strength text colors instead of faded grays;</li>
+<li>asks questions in <strong>numbered steps</strong>, one topic at a time, with plain labels (&quot;Top number&quot; instead of &quot;Systolic BP&quot;);</li>
+<li>accepts <strong>feet, inches and pounds</strong> or <strong>centimeters and kilograms</strong> (the Filipino / Asian version starts in metric);</li>
+<li>lets people <strong>skip</strong> what they do not know (blood pressure, income, schooling) and fills in a typical value;</li>
+<li>shows results as <strong>&quot;N in 100 people like you&quot;</strong> with a grid of 100 squares, which is easier to picture than a percentage;</li>
+<li>explains the result in <strong>plain words</strong> (&quot;Raising your chance: your age, a lot&quot;) instead of a chart in log-odds;</li>
+<li>keeps every technical number, but inside a <strong>&quot;Details for the curious&quot;</strong> panel at the bottom of each tab.</li>
+</ul>
+<h3 id="152-what-it-does"><a class="anchor" href="#152-what-it-does">#</a>15.2 What it does</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1708,20 +1719,20 @@ Higher conviction suggests stronger directional dependency.</p>
 </thead>
 <tbody>
 <tr>
-  <td><strong>Risk screener</strong></td>
-  <td>Enter age, sex, race, height, weight, waist, blood pressure, pulse, household size, income range and education, then press <strong>Analyze my risk</strong>. See the estimated chance of undiagnosed diabetes and prediabetes, a status label, a suggested next step and a chart of what raises or lowers your estimate.</td>
+  <td><strong>Check my risk</strong></td>
+  <td>Four short steps: (1) age, sex, background; (2) height, weight and waist; (3) blood pressure, or skip it; (4) income and schooling, optional. Press <strong>See my result</strong>. You get a one-line verdict (&quot;Lower than average&quot;), two &quot;N in 100&quot; cards with 100-square grids, <em>What should I do?</em>, <em>Why did I get this result?</em> (what raises and lowers your chance), <em>Your numbers</em> (BMI, waist and blood pressure in plain words), and the details panel.</td>
 </tr>
 <tr>
-  <td><strong>Risk patterns</strong></td>
-  <td>Filter the weighted rules by outcome, minimum lift, &quot;verified only&quot; (significant and productive) and required risk factors. Interactive forest plot with 95 % CIs.</td>
+  <td><strong>Who is most at risk?</strong></td>
+  <td>The verified association rules written as sentences: &quot;People who are <em>aged 60 or older + low &quot;good&quot; cholesterol</em>: 49 in 100 have diabetes, 3.2× the usual rate.&quot; Pick the outcome and, optionally, traits the group must include. The full rule table with confidence intervals and q-values is in the details panel.</td>
 </tr>
 <tr>
-  <td><strong>Metabolic phenotypes</strong></td>
-  <td>Phenotype sizes and outcomes, an enrichment heatmap, and &quot;which phenotype am I closest to?&quot; (needs lab values).</td>
+  <td><strong>4 health types</strong></td>
+  <td>The four phenotypes with plain names (<em>Lean and healthy</em>, <em>High blood pressure</em>, <em>Heavier, with cholesterol problems</em>, <em>High blood sugar</em>), how common each is, and &quot;Which type am I closest to?&quot; using lab results in <strong>mg/dL or mmol/L</strong> (Philippine labs usually report mmol/L). Body size and blood pressure are reused from the first tab. The enrichment heatmap is in the details panel.</td>
 </tr>
 <tr>
-  <td><strong>Model performance</strong></td>
-  <td>Cross-validation tables, AUC per race/ethnicity group with 95 % CIs, and standard vs Asian body-size cutoffs.</td>
+  <td><strong>How accurate is this?</strong></td>
+  <td>AUC explained as &quot;right about 84 times out of 100 pairs, against 50 for guessing&quot;, a comparison with the simple points checklist, accuracy for each group, and how many Asian adults with hidden diabetes the usual and the Asian weight and waist limits would flag. The cross-validation tables are in the details panel.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1735,55 +1746,57 @@ Higher conviction suggests stronger directional dependency.</p>
 <tbody>
 <tr>
   <td><img src="docs/images/app_form.png" alt="Form" /></td>
-  <td><img src="docs/images/app_results_us.png" alt="Results, US mode" /></td>
+  <td><img src="docs/images/app_results_us.png" alt="Results, US version" /></td>
 </tr>
 <tr>
-  <td><em>The form. Results stay hidden until you press <strong>Analyze my risk</strong>.</em></td>
-  <td><em>Results: two risk cards, next step, drivers chart.</em></td>
+  <td><em>The form: four numbered steps.</em></td>
+  <td><em>The result: verdict, &quot;N in 100&quot; cards, next step and reasons.</em></td>
 </tr>
 <tr>
-  <td><img src="docs/images/app_rules.png" alt="Risk patterns" /></td>
-  <td><img src="docs/images/app_performance.png" alt="Model performance" /></td>
+  <td><img src="docs/images/app_rules.png" alt="Who is most at risk" /></td>
+  <td><img src="docs/images/app_performance.png" alt="How accurate is this" /></td>
 </tr>
 <tr>
-  <td><em>Risk patterns: verified rules with confidence intervals.</em></td>
-  <td><em>Model performance, including accuracy for each group.</em></td>
+  <td><em>Who is most at risk: rules as plain sentences.</em></td>
+  <td><em>How accurate is this: AUC as &quot;right out of 100&quot;.</em></td>
 </tr>
 <tr>
-  <td><img src="docs/images/app_phenotypes.png" alt="Phenotypes" /></td>
+  <td><img src="docs/images/app_phenotypes.png" alt="4 health types" /></td>
   <td><img src="docs/images/app_dark.png" alt="Dark mode" /></td>
 </tr>
 <tr>
-  <td><em>Metabolic phenotypes.</em></td>
-  <td><em>Dark mode (sun / moon button, top right).</em></td>
+  <td><em>The 4 health types.</em></td>
+  <td><em>Dark mode (button at the top right), Filipino / Asian version.</em></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="152-how-the-numbers-are-calculated"><a class="anchor" href="#152-how-the-numbers-are-calculated">#</a>15.2 How the numbers are calculated</h3>
+<h3 id="153-how-the-numbers-are-calculated"><a class="anchor" href="#153-how-the-numbers-are-calculated">#</a>15.3 How the numbers are calculated</h3>
 <pre class="mermaid">flowchart LR
-    I[&quot;Your inputs&quot;] --&gt; D[&quot;Derived: BMI, waist-to-height,&lt;br/&gt;income ÷ poverty line&quot;]
+    I[&quot;Your answers&lt;br/&gt;(any units)&quot;] --&gt; D[&quot;Converted to cm / kg;&lt;br/&gt;BMI, waist ÷ height,&lt;br/&gt;income ÷ poverty line&quot;]
     D --&gt; M[&quot;Saved model&lt;br/&gt;models/screening_*.joblib&quot;]
     M --&gt; P[&quot;Estimated chance p&quot;]
     B[&quot;Average for comparison group&lt;br/&gt;(all adults or Asian adults)&quot;] --&gt; R[&quot;Ratio = p ÷ average&quot;]
     P --&gt; R
-    R --&gt; S[&quot;Status label + next step&quot;]
-    M --&gt; X[&quot;Per-factor contributions&lt;br/&gt;(logistic regression)&quot;]
+    R --&gt; S[&quot;Verdict + next step&quot;]
+    M --&gt; X[&quot;Reasons: grouped&lt;br/&gt;per-factor contributions&quot;]
 </pre>
 <ul>
-<li><strong>Estimated chance:</strong> the selected model's predicted probability for someone with your inputs. It is the share of people <em>like you</em> in NHANES who had the condition without being told, not a diagnosis.</li>
-<li><strong>Status label:</strong> your estimate divided by the comparison-group average: <strong>Lower than average</strong> (&lt; 0.75×), <strong>About average</strong> (0.75–1.5×), <strong>Elevated</strong> (1.5–3×), <strong>High</strong> (≥ 3×). Each label has an icon and text, never color alone.</li>
-<li><strong>Next step:</strong> elevated or high → suggests asking about an HbA1c or fasting glucose test; otherwise the ADA advice to screen all adults from age 35 every 3 years.</li>
-<li><strong>Drivers chart:</strong> each input's contribution to the log-odds (coefficient × standardized value) compared with an average adult, from the logistic regression.</li>
-<li><strong>Income (US mode):</strong> household size and a yearly income range are converted to the income-to-poverty ratio with the 2023 HHS poverty guideline: line = $14,580 + $5,140 × (household size − 1); ratio = range midpoint ÷ line, capped at 5. &quot;Prefer not to say&quot; leaves it blank, and the model fills in the survey median.</li>
+<li><strong>Model:</strong> logistic regression. It is as accurate as XGBoost here (AUC 0.835 vs 0.838) and its reasons can be explained, so the app no longer asks people to choose a model.</li>
+<li><strong>&quot;N in 100&quot;:</strong> the predicted probability × 100, rounded. Below 1 in 100 it switches to &quot;N in 1,000&quot;. The grid colors that many of 100 squares.</li>
+<li><strong>Verdict:</strong> your estimate divided by the comparison-group average: <strong>Lower than average</strong> (&lt; 0.75×), <strong>About average</strong> (0.75–1.5×), <strong>Higher than average</strong> (1.5–3×), <strong>Much higher than average</strong> (≥ 3×). Each label has an icon and text, never color alone.</li>
+<li><strong>Next step:</strong> higher or much higher → ask for an HbA1c or fasting blood sugar test; otherwise the ADA advice to test all adults from age 35 every 3 years.</li>
+<li><strong>Reasons:</strong> each answer's contribution to the log-odds (coefficient × standardized value), compared with a typical adult in the survey. Related measures are <strong>added together</strong> (BMI + waist + waist-to-height = &quot;body size&quot;; top + bottom number = &quot;blood pressure&quot;), because correlated measures can get opposite-signed coefficients that would look contradictory on their own. Yes/no answers are measured against the most common answer (female, born in the US), the same way race is measured against White. Size words: <em>a lot</em> (≥ 0.6), <em>somewhat</em> (≥ 0.25), <em>a little</em> (≥ 0.1); smaller effects are not listed.</li>
+<li><strong>Skipped answers:</strong> blood pressure, income and schooling can be skipped; resting pulse is no longer asked. The model fills each in with the survey median, and skipped answers are left out of the reasons.</li>
+<li><strong>Income (US version):</strong> household size and a yearly income range are converted to the income-to-poverty ratio with the 2023 HHS poverty guideline: line = $14,580 + $5,140 × (household size − 1); ratio = range midpoint ÷ line, capped at 5.</li>
 </ul>
-<h3 id="153-filipino--asian-mode"><a class="anchor" href="#153-filipino--asian-mode">#</a>15.3 Filipino / Asian mode</h3>
-<p>The <strong>US adults / Filipino / Asian</strong> switch in the header changes the screener. The mode shows as a badge next to the title and is kept in the URL (<code>?mode=filipino</code>).</p>
+<h3 id="154-filipino--asian-version"><a class="anchor" href="#154-filipino--asian-version">#</a>15.4 Filipino / Asian version</h3>
+<p>The <strong>United States / Filipino / Asian</strong> switch in the header changes the screener. The version shows as a badge next to the title and is kept in the URL (<code>?mode=filipino</code>).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
   <th></th>
-  <th>US adults mode</th>
-  <th>Filipino / Asian mode</th>
+  <th>US version</th>
+  <th>Filipino / Asian version</th>
 </tr>
 </thead>
 <tbody>
@@ -1794,8 +1807,13 @@ Higher conviction suggests stronger directional dependency.</p>
 </tr>
 <tr>
   <td>Birthplace question</td>
-  <td>&quot;Born in the US?&quot;</td>
-  <td>&quot;Where were you born?&quot; (Philippines / outside the US, or United States)</td>
+  <td>&quot;Were you born in the US?&quot;</td>
+  <td>&quot;Where were you born?&quot; (Philippines / outside the US, or in the US)</td>
+</tr>
+<tr>
+  <td>Starting units</td>
+  <td>Feet, inches, pounds</td>
+  <td>Centimeters, kilograms</td>
 </tr>
 <tr>
   <td>Income</td>
@@ -1803,9 +1821,9 @@ Higher conviction suggests stronger directional dependency.</p>
   <td><strong>Monthly, pesos</strong>, ÷ <strong>PSA poverty line</strong> (₱13,873 a month for a family of five, 2023, so ₱2,775 per person)</td>
 </tr>
 <tr>
-  <td>Default household size</td>
-  <td>2</td>
-  <td>4</td>
+  <td>Lab units (health types tab)</td>
+  <td>mg/dL</td>
+  <td>mmol/L</td>
 </tr>
 <tr>
   <td>Body-size labels</td>
@@ -1820,19 +1838,21 @@ Higher conviction suggests stronger directional dependency.</p>
 <tr>
   <td>Extra advice</td>
   <td>none</td>
-  <td>If BMI ≥ 23: the ADA tests Asian adults from BMI 23, and Asian ancestry is itself a risk factor, so an FBS or HbA1c test is worth asking about</td>
+  <td>If BMI ≥ 23: doctors test Asians from BMI 23, so an FBS or HbA1c test is a good idea</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p>The peso income is converted to &quot;multiple of the national poverty line&quot;, which plays the same role as the U.S. ratio the model learned from. It is an approximation, and the mode is labelled <strong>not yet validated in the Philippines</strong>.</p>
+<p>The peso income is converted to &quot;multiple of the national poverty line&quot;, which plays the same role as the U.S. ratio the model learned from. It is an approximation, and the version is labelled <strong>not yet tested on people living in the Philippines</strong>.</p>
 </blockquote>
-<h3 id="154-design-notes"><a class="anchor" href="#154-design-notes">#</a>15.4 Design notes</h3>
+<h3 id="155-design-notes"><a class="anchor" href="#155-design-notes">#</a>15.5 Design notes</h3>
 <ul>
-<li><strong>Analyze button as a clear boundary:</strong> results appear only after pressing it, followed by a short loading state, a toast and an automatic scroll to the results.</li>
-<li><strong>Colors:</strong> dodger blue (<code>#1E90FF</code>) for interface accents, very light grays for surfaces, lilac and orange for data. Status colors are reserved for the four risk labels.</li>
-<li><strong>Square corners</strong>, line icons, light and dark themes (<code>.streamlit/config.toml</code>), and a content width of about 60 % on large screens.</li>
-<li><strong>Privacy:</strong> inputs stay in the browser session; nothing is stored or sent anywhere.</li>
+<li><strong>One clear button:</strong> results appear only after pressing <strong>See my result</strong>, followed by a short loading message and an automatic scroll to the result. Changing an answer afterwards shows a reminder to press it again.</li>
+<li><strong>Colors:</strong> dodger blue (<code>#1E90FF</code>) as the main accent, with lively secondary accents so each part is easy to tell apart: each form step has its own color (blue, teal <code>#14b8a6</code>, rose <code>#e5487a</code>, amber <code>#f5a524</code>), the header mark and main buttons use a blue-to-violet gradient, the verdict box is tinted with its status color, and each health type has its own color. Charts keep the validated lilac and orange pair, and status colors (green, gray, orange, red) are reserved for the four verdicts.</li>
+<li><strong>Square design, with a few round accents:</strong> the two main buttons (<strong>See my result</strong>, <strong>Find my type</strong>) are pill-shaped, the step numbers and section icons are circles, and the small labels (verdict chips, &quot;a lot / somewhat&quot; tags, &quot;× the usual rate&quot; tags, the version badge) are pills. Everything else, including cards, boxes, inputs, other buttons, tables and charts, stays square.</li>
+<li><strong>Light mode by default</strong>, even on a device set to dark mode (Streamlit would otherwise follow the device). The labelled <strong>Dark mode / Light mode</strong> button switches themes, and the choice is remembered. Themes are in <code>.streamlit/config.toml</code>.</li>
+<li>Line icons, and a content width of about 60 % on large screens.</li>
+<li><strong>Privacy:</strong> answers stay in the browser session; nothing is stored or sent anywhere.</li>
 </ul>
 <hr />
 <h2 id="16-code-architecture"><a class="anchor" href="#16-code-architecture">#</a>16. Code architecture</h2>

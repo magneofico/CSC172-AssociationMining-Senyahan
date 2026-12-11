@@ -68,9 +68,9 @@
 | 5 | **57 % of undiagnosed diabetes** sits in an "obese, dyslipidemic" phenotype whose *average* blood sugar looks almost normal. | [§12](#12-notebook-04--metabolic-phenotypes) |
 | 6 | **Standard BMI cutoffs miss about half** of Asian adults (incl. Filipino Americans) with undiagnosed diabetes; Asian waist cutoffs catch 87 %. | [§13](#13-notebook-05--does-it-work-for-filipinos) |
 
-**The app** turns these results into a risk screener with a Filipino / Asian mode:
+**The app** turns these results into a plain-language diabetes risk check, with a Filipino / Asian version:
 
-![Risk screener results, Filipino / Asian mode](docs/images/app_results_filipino.png)
+![Diabetes Risk Check result, Filipino / Asian version](docs/images/app_results_filipino.png)
 
 ### Project map
 
@@ -922,65 +922,82 @@ flowchart TD
 
 [`app/streamlit_app.py`](app/streamlit_app.py) · live at [nhanes-metabolic-risk.streamlit.app](https://nhanes-metabolic-risk.streamlit.app)
 
-### 15.1 What it does
+### 15.1 Who it is written for
+
+The app is written for **ordinary adults, roughly in their 40s to 60s**, not for statisticians. This is the age when diabetes screening starts to matter, and many people in this group find dense charts and jargon off-putting. So the app:
+
+- uses **larger text** (17 px base) and full-strength text colors instead of faded grays;
+- asks questions in **numbered steps**, one topic at a time, with plain labels ("Top number" instead of "Systolic BP");
+- accepts **feet, inches and pounds** or **centimeters and kilograms** (the Filipino / Asian version starts in metric);
+- lets people **skip** what they do not know (blood pressure, income, schooling) and fills in a typical value;
+- shows results as **"N in 100 people like you"** with a grid of 100 squares, which is easier to picture than a percentage;
+- explains the result in **plain words** ("Raising your chance: your age, a lot") instead of a chart in log-odds;
+- keeps every technical number, but inside a **"Details for the curious"** panel at the bottom of each tab.
+
+### 15.2 What it does
 
 | Tab | What you can do |
 |---|---|
-| **Risk screener** | Enter age, sex, race, height, weight, waist, blood pressure, pulse, household size, income range and education, then press **Analyze my risk**. See the estimated chance of undiagnosed diabetes and prediabetes, a status label, a suggested next step and a chart of what raises or lowers your estimate. |
-| **Risk patterns** | Filter the weighted rules by outcome, minimum lift, "verified only" (significant and productive) and required risk factors. Interactive forest plot with 95 % CIs. |
-| **Metabolic phenotypes** | Phenotype sizes and outcomes, an enrichment heatmap, and "which phenotype am I closest to?" (needs lab values). |
-| **Model performance** | Cross-validation tables, AUC per race/ethnicity group with 95 % CIs, and standard vs Asian body-size cutoffs. |
+| **Check my risk** | Four short steps: (1) age, sex, background; (2) height, weight and waist; (3) blood pressure, or skip it; (4) income and schooling, optional. Press **See my result**. You get a one-line verdict ("Lower than average"), two "N in 100" cards with 100-square grids, *What should I do?*, *Why did I get this result?* (what raises and lowers your chance), *Your numbers* (BMI, waist and blood pressure in plain words), and the details panel. |
+| **Who is most at risk?** | The verified association rules written as sentences: "People who are *aged 60 or older + low "good" cholesterol*: 49 in 100 have diabetes, 3.2× the usual rate." Pick the outcome and, optionally, traits the group must include. The full rule table with confidence intervals and q-values is in the details panel. |
+| **4 health types** | The four phenotypes with plain names (*Lean and healthy*, *High blood pressure*, *Heavier, with cholesterol problems*, *High blood sugar*), how common each is, and "Which type am I closest to?" using lab results in **mg/dL or mmol/L** (Philippine labs usually report mmol/L). Body size and blood pressure are reused from the first tab. The enrichment heatmap is in the details panel. |
+| **How accurate is this?** | AUC explained as "right about 84 times out of 100 pairs, against 50 for guessing", a comparison with the simple points checklist, accuracy for each group, and how many Asian adults with hidden diabetes the usual and the Asian weight and waist limits would flag. The cross-validation tables are in the details panel. |
 
 | | |
 |---|---|
-| ![Form](docs/images/app_form.png) | ![Results, US mode](docs/images/app_results_us.png) |
-| *The form. Results stay hidden until you press **Analyze my risk**.* | *Results: two risk cards, next step, drivers chart.* |
-| ![Risk patterns](docs/images/app_rules.png) | ![Model performance](docs/images/app_performance.png) |
-| *Risk patterns: verified rules with confidence intervals.* | *Model performance, including accuracy for each group.* |
-| ![Phenotypes](docs/images/app_phenotypes.png) | ![Dark mode](docs/images/app_dark.png) |
-| *Metabolic phenotypes.* | *Dark mode (sun / moon button, top right).* |
+| ![Form](docs/images/app_form.png) | ![Results, US version](docs/images/app_results_us.png) |
+| *The form: four numbered steps.* | *The result: verdict, "N in 100" cards, next step and reasons.* |
+| ![Who is most at risk](docs/images/app_rules.png) | ![How accurate is this](docs/images/app_performance.png) |
+| *Who is most at risk: rules as plain sentences.* | *How accurate is this: AUC as "right out of 100".* |
+| ![4 health types](docs/images/app_phenotypes.png) | ![Dark mode](docs/images/app_dark.png) |
+| *The 4 health types.* | *Dark mode (button at the top right), Filipino / Asian version.* |
 
-### 15.2 How the numbers are calculated
+### 15.3 How the numbers are calculated
 
 ```mermaid
 flowchart LR
-    I["Your inputs"] --> D["Derived: BMI, waist-to-height,<br/>income ÷ poverty line"]
+    I["Your answers<br/>(any units)"] --> D["Converted to cm / kg;<br/>BMI, waist ÷ height,<br/>income ÷ poverty line"]
     D --> M["Saved model<br/>models/screening_*.joblib"]
     M --> P["Estimated chance p"]
     B["Average for comparison group<br/>(all adults or Asian adults)"] --> R["Ratio = p ÷ average"]
     P --> R
-    R --> S["Status label + next step"]
-    M --> X["Per-factor contributions<br/>(logistic regression)"]
+    R --> S["Verdict + next step"]
+    M --> X["Reasons: grouped<br/>per-factor contributions"]
 ```
 
-- **Estimated chance:** the selected model's predicted probability for someone with your inputs. It is the share of people *like you* in NHANES who had the condition without being told, not a diagnosis.
-- **Status label:** your estimate divided by the comparison-group average: **Lower than average** (< 0.75×), **About average** (0.75–1.5×), **Elevated** (1.5–3×), **High** (≥ 3×). Each label has an icon and text, never color alone.
-- **Next step:** elevated or high → suggests asking about an HbA1c or fasting glucose test; otherwise the ADA advice to screen all adults from age 35 every 3 years.
-- **Drivers chart:** each input's contribution to the log-odds (coefficient × standardized value) compared with an average adult, from the logistic regression.
-- **Income (US mode):** household size and a yearly income range are converted to the income-to-poverty ratio with the 2023 HHS poverty guideline: line = $14,580 + $5,140 × (household size − 1); ratio = range midpoint ÷ line, capped at 5. "Prefer not to say" leaves it blank, and the model fills in the survey median.
+- **Model:** logistic regression. It is as accurate as XGBoost here (AUC 0.835 vs 0.838) and its reasons can be explained, so the app no longer asks people to choose a model.
+- **"N in 100":** the predicted probability × 100, rounded. Below 1 in 100 it switches to "N in 1,000". The grid colors that many of 100 squares.
+- **Verdict:** your estimate divided by the comparison-group average: **Lower than average** (< 0.75×), **About average** (0.75–1.5×), **Higher than average** (1.5–3×), **Much higher than average** (≥ 3×). Each label has an icon and text, never color alone.
+- **Next step:** higher or much higher → ask for an HbA1c or fasting blood sugar test; otherwise the ADA advice to test all adults from age 35 every 3 years.
+- **Reasons:** each answer's contribution to the log-odds (coefficient × standardized value), compared with a typical adult in the survey. Related measures are **added together** (BMI + waist + waist-to-height = "body size"; top + bottom number = "blood pressure"), because correlated measures can get opposite-signed coefficients that would look contradictory on their own. Yes/no answers are measured against the most common answer (female, born in the US), the same way race is measured against White. Size words: *a lot* (≥ 0.6), *somewhat* (≥ 0.25), *a little* (≥ 0.1); smaller effects are not listed.
+- **Skipped answers:** blood pressure, income and schooling can be skipped; resting pulse is no longer asked. The model fills each in with the survey median, and skipped answers are left out of the reasons.
+- **Income (US version):** household size and a yearly income range are converted to the income-to-poverty ratio with the 2023 HHS poverty guideline: line = $14,580 + $5,140 × (household size − 1); ratio = range midpoint ÷ line, capped at 5.
 
-### 15.3 Filipino / Asian mode
+### 15.4 Filipino / Asian version
 
-The **US adults / Filipino / Asian** switch in the header changes the screener. The mode shows as a badge next to the title and is kept in the URL (`?mode=filipino`).
+The **United States / Filipino / Asian** switch in the header changes the screener. The version shows as a badge next to the title and is kept in the URL (`?mode=filipino`).
 
-| | US adults mode | Filipino / Asian mode |
+| | US version | Filipino / Asian version |
 |---|---|---|
 | Race / ethnicity | Chosen from six groups | Fixed to Asian (model's "Non-Hispanic Asian" group) |
-| Birthplace question | "Born in the US?" | "Where were you born?" (Philippines / outside the US, or United States) |
+| Birthplace question | "Were you born in the US?" | "Where were you born?" (Philippines / outside the US, or in the US) |
+| Starting units | Feet, inches, pounds | Centimeters, kilograms |
 | Income | Yearly, U.S. dollars, ÷ HHS poverty line | **Monthly, pesos**, ÷ **PSA poverty line** (₱13,873 a month for a family of five, 2023, so ₱2,775 per person) |
-| Default household size | 2 | 4 |
+| Lab units (health types tab) | mg/dL | mmol/L |
 | Body-size labels | BMI 25 / 30; waist 102 / 88 cm | **BMI 23 / 25; waist 90 / 80 cm** |
 | Comparison average | All never-diagnosed adults (3.8 %) | **Never-diagnosed Asian adults (5.3 %)** |
-| Extra advice | none | If BMI ≥ 23: the ADA tests Asian adults from BMI 23, and Asian ancestry is itself a risk factor, so an FBS or HbA1c test is worth asking about |
+| Extra advice | none | If BMI ≥ 23: doctors test Asians from BMI 23, so an FBS or HbA1c test is a good idea |
 
-> The peso income is converted to "multiple of the national poverty line", which plays the same role as the U.S. ratio the model learned from. It is an approximation, and the mode is labelled **not yet validated in the Philippines**.
+> The peso income is converted to "multiple of the national poverty line", which plays the same role as the U.S. ratio the model learned from. It is an approximation, and the version is labelled **not yet tested on people living in the Philippines**.
 
-### 15.4 Design notes
+### 15.5 Design notes
 
-- **Analyze button as a clear boundary:** results appear only after pressing it, followed by a short loading state, a toast and an automatic scroll to the results.
-- **Colors:** dodger blue (`#1E90FF`) for interface accents, very light grays for surfaces, lilac and orange for data. Status colors are reserved for the four risk labels.
-- **Square corners**, line icons, light and dark themes (`.streamlit/config.toml`), and a content width of about 60 % on large screens.
-- **Privacy:** inputs stay in the browser session; nothing is stored or sent anywhere.
+- **One clear button:** results appear only after pressing **See my result**, followed by a short loading message and an automatic scroll to the result. Changing an answer afterwards shows a reminder to press it again.
+- **Colors:** dodger blue (`#1E90FF`) as the main accent, with lively secondary accents so each part is easy to tell apart: each form step has its own color (blue, teal `#14b8a6`, rose `#e5487a`, amber `#f5a524`), the header mark and main buttons use a blue-to-violet gradient, the verdict box is tinted with its status color, and each health type has its own color. Charts keep the validated lilac and orange pair, and status colors (green, gray, orange, red) are reserved for the four verdicts.
+- **Square design, with a few round accents:** the two main buttons (**See my result**, **Find my type**) are pill-shaped, the step numbers and section icons are circles, and the small labels (verdict chips, "a lot / somewhat" tags, "× the usual rate" tags, the version badge) are pills. Everything else, including cards, boxes, inputs, other buttons, tables and charts, stays square.
+- **Light mode by default**, even on a device set to dark mode (Streamlit would otherwise follow the device). The labelled **Dark mode / Light mode** button switches themes, and the choice is remembered. Themes are in `.streamlit/config.toml`.
+- Line icons, and a content width of about 60 % on large screens.
+- **Privacy:** answers stay in the browser session; nothing is stored or sent anywhere.
 
 ---
 

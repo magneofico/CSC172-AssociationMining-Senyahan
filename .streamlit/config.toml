@@ -3,6 +3,7 @@ baseRadius = "none"
 buttonRadius = "none"
 font = "sans serif"
 showWidgetBorder = true
+baseFontSize = 17
 
 [theme.light]
 primaryColor = "#1E90FF"
