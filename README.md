@@ -928,6 +928,7 @@ The app is written for **ordinary adults, roughly in their 40s to 60s**, not for
 
 - uses **larger text** (17 px base) and full-strength text colors instead of faded grays;
 - asks questions in **numbered steps**, one topic at a time, with plain labels ("Top number" instead of "Systolic BP");
+- works on **phones** as well as computers (see the design notes);
 - accepts **feet, inches and pounds** or **centimeters and kilograms** (the Filipino / Asian version starts in metric);
 - lets people **skip** what they do not know (blood pressure, income, schooling) and fills in a typical value;
 - shows results as **"N in 100 people like you"** with a grid of 100 squares, which is easier to picture than a percentage;
@@ -939,18 +940,18 @@ The app is written for **ordinary adults, roughly in their 40s to 60s**, not for
 | Tab | What you can do |
 |---|---|
 | **Check my risk** | Four short steps: (1) age, sex, background; (2) height, weight and waist; (3) blood pressure, or skip it; (4) income and schooling, optional. Press **See my result**. You get a one-line verdict ("Lower than average"), two "N in 100" cards with 100-square grids, *What should I do?*, *Why did I get this result?* (what raises and lowers your chance), *Your numbers* (BMI, waist and blood pressure in plain words), and the details panel. |
-| **Who is most at risk?** | The verified association rules written as sentences: "People who are *aged 60 or older + low "good" cholesterol*: 49 in 100 have diabetes, 3.2× the usual rate." Pick the outcome and, optionally, traits the group must include. The full rule table with confidence intervals and q-values is in the details panel. |
-| **4 health types** | The four phenotypes with plain names (*Lean and healthy*, *High blood pressure*, *Heavier, with cholesterol problems*, *High blood sugar*), how common each is, and "Which type am I closest to?" using lab results in **mg/dL or mmol/L** (Philippine labs usually report mmol/L). Body size and blood pressure are reused from the first tab. The enrichment heatmap is in the details panel. |
-| **How accurate is this?** | AUC explained as "right about 84 times out of 100 pairs, against 50 for guessing", a comparison with the simple points checklist, accuracy for each group, and how many Asian adults with hidden diabetes the usual and the Asian weight and waist limits would flag. The cross-validation tables are in the details panel. |
+| **Who's at risk?** | The verified association rules written as sentences: "People who are *aged 60 or older + low "good" cholesterol*: 49 in 100 have diabetes, 3.2× the usual rate." Pick the outcome and, optionally, traits the group must include. The full rule table with confidence intervals and q-values is in the details panel. |
+| **Health types** | The four phenotypes with plain names (*Lean and healthy*, *High blood pressure*, *Heavier, with cholesterol problems*, *High blood sugar*), how common each is, and "Which type am I closest to?" using lab results in **mg/dL or mmol/L** (Philippine labs usually report mmol/L). Body size and blood pressure are reused from the first tab. The enrichment heatmap is in the details panel. |
+| **Accuracy** | AUC explained as "right about 84 times out of 100 pairs, against 50 for guessing", a comparison with the simple points checklist, accuracy for each group, and how many Asian adults with hidden diabetes the usual and the Asian weight and waist limits would flag. The cross-validation tables are in the details panel. |
 
 | | |
 |---|---|
 | ![Form](docs/images/app_form.png) | ![Results, US version](docs/images/app_results_us.png) |
 | *The form: four numbered steps.* | *The result: verdict, "N in 100" cards, next step and reasons.* |
-| ![Who is most at risk](docs/images/app_rules.png) | ![How accurate is this](docs/images/app_performance.png) |
-| *Who is most at risk: rules as plain sentences.* | *How accurate is this: AUC as "right out of 100".* |
-| ![4 health types](docs/images/app_phenotypes.png) | ![Dark mode](docs/images/app_dark.png) |
-| *The 4 health types.* | *Dark mode (button at the top right), Filipino / Asian version.* |
+| ![Who's at risk](docs/images/app_rules.png) | ![Accuracy](docs/images/app_performance.png) |
+| *Who's at risk: rules as plain sentences.* | *Accuracy: AUC as "right out of 100".* |
+| ![Health types](docs/images/app_phenotypes.png) | ![Dark mode](docs/images/app_dark.png) |
+| *The health types.* | *Dark mode (button at the top right), Filipino / Asian version.* |
 
 ### 15.3 How the numbers are calculated
 
@@ -996,6 +997,7 @@ The **United States / Filipino / Asian** switch in the header changes the screen
 - **Colors:** dodger blue (`#1E90FF`) as the main accent, with lively secondary accents so each part is easy to tell apart: each form step has its own color (blue, teal `#14b8a6`, rose `#e5487a`, amber `#f5a524`), the header mark and main buttons use a blue-to-violet gradient, the verdict box is tinted with its status color, and each health type has its own color. Charts keep the validated lilac and orange pair, and status colors (green, gray, orange, red) are reserved for the four verdicts.
 - **Square design, with a few round accents:** the two main buttons (**See my result**, **Find my type**) are pill-shaped, the step numbers and section icons are circles, and the small labels (verdict chips, "a lot / somewhat" tags, "× the usual rate" tags, the version badge) are pills. Everything else, including cards, boxes, inputs, other buttons, tables and charts, stays square.
 - **Light mode by default**, even on a device set to dark mode (Streamlit would otherwise follow the device). The labelled **Dark mode / Light mode** button switches themes, and the choice is remembered. Themes are in `.streamlit/config.toml`.
+- **Phones:** below 640 px wide the layout tightens. The tabs wrap onto two rows as tappable chips instead of scrolling sideways, feet + inches and the two blood-pressure numbers stay side by side, the two 100-square grids shrink to fit next to each other, the header buttons move to the left, and chart labels are kept short so the bars stay readable. Checked at 390 px (a typical phone).
 - Line icons, and a content width of about 60 % on large screens.
 - **Privacy:** answers stay in the browser session; nothing is stored or sent anywhere.
 

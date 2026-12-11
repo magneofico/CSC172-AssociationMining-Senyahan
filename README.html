@@ -1703,6 +1703,7 @@ Higher conviction suggests stronger directional dependency.</p>
 <ul>
 <li>uses <strong>larger text</strong> (17 px base) and full-strength text colors instead of faded grays;</li>
 <li>asks questions in <strong>numbered steps</strong>, one topic at a time, with plain labels (&quot;Top number&quot; instead of &quot;Systolic BP&quot;);</li>
+<li>works on <strong>phones</strong> as well as computers (see the design notes);</li>
 <li>accepts <strong>feet, inches and pounds</strong> or <strong>centimeters and kilograms</strong> (the Filipino / Asian version starts in metric);</li>
 <li>lets people <strong>skip</strong> what they do not know (blood pressure, income, schooling) and fills in a typical value;</li>
 <li>shows results as <strong>&quot;N in 100 people like you&quot;</strong> with a grid of 100 squares, which is easier to picture than a percentage;</li>
@@ -1723,15 +1724,15 @@ Higher conviction suggests stronger directional dependency.</p>
   <td>Four short steps: (1) age, sex, background; (2) height, weight and waist; (3) blood pressure, or skip it; (4) income and schooling, optional. Press <strong>See my result</strong>. You get a one-line verdict (&quot;Lower than average&quot;), two &quot;N in 100&quot; cards with 100-square grids, <em>What should I do?</em>, <em>Why did I get this result?</em> (what raises and lowers your chance), <em>Your numbers</em> (BMI, waist and blood pressure in plain words), and the details panel.</td>
 </tr>
 <tr>
-  <td><strong>Who is most at risk?</strong></td>
+  <td><strong>Who's at risk?</strong></td>
   <td>The verified association rules written as sentences: &quot;People who are <em>aged 60 or older + low &quot;good&quot; cholesterol</em>: 49 in 100 have diabetes, 3.2× the usual rate.&quot; Pick the outcome and, optionally, traits the group must include. The full rule table with confidence intervals and q-values is in the details panel.</td>
 </tr>
 <tr>
-  <td><strong>4 health types</strong></td>
+  <td><strong>Health types</strong></td>
   <td>The four phenotypes with plain names (<em>Lean and healthy</em>, <em>High blood pressure</em>, <em>Heavier, with cholesterol problems</em>, <em>High blood sugar</em>), how common each is, and &quot;Which type am I closest to?&quot; using lab results in <strong>mg/dL or mmol/L</strong> (Philippine labs usually report mmol/L). Body size and blood pressure are reused from the first tab. The enrichment heatmap is in the details panel.</td>
 </tr>
 <tr>
-  <td><strong>How accurate is this?</strong></td>
+  <td><strong>Accuracy</strong></td>
   <td>AUC explained as &quot;right about 84 times out of 100 pairs, against 50 for guessing&quot;, a comparison with the simple points checklist, accuracy for each group, and how many Asian adults with hidden diabetes the usual and the Asian weight and waist limits would flag. The cross-validation tables are in the details panel.</td>
 </tr>
 </tbody>
@@ -1753,19 +1754,19 @@ Higher conviction suggests stronger directional dependency.</p>
   <td><em>The result: verdict, &quot;N in 100&quot; cards, next step and reasons.</em></td>
 </tr>
 <tr>
-  <td><img src="docs/images/app_rules.png" alt="Who is most at risk" /></td>
-  <td><img src="docs/images/app_performance.png" alt="How accurate is this" /></td>
+  <td><img src="docs/images/app_rules.png" alt="Who's at risk" /></td>
+  <td><img src="docs/images/app_performance.png" alt="Accuracy" /></td>
 </tr>
 <tr>
-  <td><em>Who is most at risk: rules as plain sentences.</em></td>
-  <td><em>How accurate is this: AUC as &quot;right out of 100&quot;.</em></td>
+  <td><em>Who's at risk: rules as plain sentences.</em></td>
+  <td><em>Accuracy: AUC as &quot;right out of 100&quot;.</em></td>
 </tr>
 <tr>
-  <td><img src="docs/images/app_phenotypes.png" alt="4 health types" /></td>
+  <td><img src="docs/images/app_phenotypes.png" alt="Health types" /></td>
   <td><img src="docs/images/app_dark.png" alt="Dark mode" /></td>
 </tr>
 <tr>
-  <td><em>The 4 health types.</em></td>
+  <td><em>The health types.</em></td>
   <td><em>Dark mode (button at the top right), Filipino / Asian version.</em></td>
 </tr>
 </tbody>
@@ -1851,6 +1852,7 @@ Higher conviction suggests stronger directional dependency.</p>
 <li><strong>Colors:</strong> dodger blue (<code>#1E90FF</code>) as the main accent, with lively secondary accents so each part is easy to tell apart: each form step has its own color (blue, teal <code>#14b8a6</code>, rose <code>#e5487a</code>, amber <code>#f5a524</code>), the header mark and main buttons use a blue-to-violet gradient, the verdict box is tinted with its status color, and each health type has its own color. Charts keep the validated lilac and orange pair, and status colors (green, gray, orange, red) are reserved for the four verdicts.</li>
 <li><strong>Square design, with a few round accents:</strong> the two main buttons (<strong>See my result</strong>, <strong>Find my type</strong>) are pill-shaped, the step numbers and section icons are circles, and the small labels (verdict chips, &quot;a lot / somewhat&quot; tags, &quot;× the usual rate&quot; tags, the version badge) are pills. Everything else, including cards, boxes, inputs, other buttons, tables and charts, stays square.</li>
 <li><strong>Light mode by default</strong>, even on a device set to dark mode (Streamlit would otherwise follow the device). The labelled <strong>Dark mode / Light mode</strong> button switches themes, and the choice is remembered. Themes are in <code>.streamlit/config.toml</code>.</li>
+<li><strong>Phones:</strong> below 640 px wide the layout tightens. The tabs wrap onto two rows as tappable chips instead of scrolling sideways, feet + inches and the two blood-pressure numbers stay side by side, the two 100-square grids shrink to fit next to each other, the header buttons move to the left, and chart labels are kept short so the bars stay readable. Checked at 390 px (a typical phone).</li>
 <li>Line icons, and a content width of about 60 % on large screens.</li>
 <li><strong>Privacy:</strong> answers stay in the browser session; nothing is stored or sent anywhere.</li>
 </ul>

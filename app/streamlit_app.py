@@ -107,7 +107,7 @@ st.markdown(f"""
     padding-right: clamp(1.2rem, 20%, calc((100% - 900px) / 2)); }}
   .ico {{ flex: 0 0 auto; vertical-align: middle; }}
   [data-testid="stWidgetLabel"] p {{ font-weight: 600; font-size: 1rem; }}
-  button[data-baseweb="tab"] p {{ font-size: 1.05rem; font-weight: 600; }}
+  [data-testid="stTab"] p {{ font-size: 1.05rem; font-weight: 600; }}
   .header-rule {{ border-bottom: 1px solid rgba(128,128,128,.28); margin: 4px 0 12px 0; }}
   .mode-badge {{ display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 650;
     padding: 3px 9px; background: rgba(30,144,255,.10); color: {ACCENT_TEXT}; white-space: nowrap; }}
@@ -209,6 +209,41 @@ st.markdown(f"""
   .st-key-analyze button, .st-key-find_pheno button {{ border-radius: 999px; }}
   .chip, .mode-badge, .factor-list .tag, .pattern .x {{ border-radius: 999px; }}
   .step-title .n, .section-title .dot, .chip .ic {{ border-radius: 50%; }}
+  /* Phones and narrow windows */
+  @media (max-width: 640px) {{
+    .block-container {{ padding-top: 2.6rem; }}
+    .app-header .title {{ font-size: 1.45rem; gap: 10px; }}
+    .app-header .mark {{ width: 34px; height: 34px; }}
+    .app-header .sub {{ font-size: .98rem; }}
+    .st-key-hdr_ctrl {{ justify-content: flex-start !important; flex-wrap: wrap; }}
+    .disclaimer, .pop-note {{ font-size: .92rem; padding: 10px 12px; }}
+    /* tabs wrap onto two rows as tappable chips instead of scrolling sideways */
+    [role="tablist"] {{ flex-wrap: wrap; overflow-x: visible !important; gap: 6px; }}
+    [role="tablist"]::after {{ display: none; }}  /* the sliding underline */
+    [data-testid="stTab"] {{ margin: 0 !important; padding: 8px 12px; border-radius: 999px;
+      background: rgba(128,128,128,.09); }}
+    [data-testid="stTab"][aria-selected="true"] {{ background: color-mix(in srgb, {DODGER} 16%, transparent); }}
+    [data-testid="stTab"] p {{ font-size: .98rem; }}
+    /* keep feet + inches and top + bottom blood pressure side by side */
+    .st-key-pair_height [data-testid="stHorizontalBlock"], .st-key-pair_bp [data-testid="stHorizontalBlock"] {{
+      flex-wrap: nowrap; gap: .6rem; }}
+    .st-key-pair_height [data-testid="stColumn"], .st-key-pair_bp [data-testid="stColumn"] {{
+      min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }}
+    .st-key-pair_bp [data-testid="stColumn"]:last-child {{ display: none; }}
+    .step-title {{ font-size: 1.05rem; }}
+    .verdict {{ padding: 12px 14px; gap: 12px; }}
+    .verdict .vi {{ width: 38px; height: 38px; }}
+    .verdict .vv {{ font-size: 1.35rem; }}
+    .risk-card, .pheno-card {{ padding: 14px; margin-bottom: 10px; }}
+    .risk-card .big {{ font-size: 1.9rem; }}
+    .grids {{ gap: 16px; flex-wrap: nowrap; }}
+    .people {{ grid-template-columns: repeat(10, 10px); gap: 2px; }}
+    .people i {{ width: 10px; height: 10px; }}
+    .next-step {{ padding: 12px 14px; gap: 10px; font-size: 1rem; }}
+    .results-header .rh-title {{ font-size: 1.4rem; }}
+    .pattern {{ padding: 10px 12px; gap: 8px; }}
+    .pattern .rate {{ font-size: 1.25rem; }}
+  }}
   .footer {{ font-size: .85rem; margin-top: 28px; border-top: 1px solid rgba(128,128,128,.28); padding-top: 10px; }}
 </style>
 """, unsafe_allow_html=True)
@@ -334,7 +369,8 @@ if "population" not in st.session_state:
     st.session_state["population"] = POP_PH if st.query_params.get("mode") == "filipino" else POP_US
 
 h_title, h_ctrl = st.columns([3, 2], vertical_alignment="center", gap="small")
-h_ctrl = h_ctrl.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center", gap="small")
+h_ctrl = h_ctrl.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center", gap="small",
+                          key="hdr_ctrl")
 with h_ctrl:
     population = st.segmented_control(
         "Version", [POP_US, POP_PH], required=True, key="population", format_func=POP_LABELS.get,
@@ -385,9 +421,9 @@ if toggle_theme:
 
 tab_screen, tab_rules, tab_pheno, tab_perf = st.tabs([
     ":material/stethoscope: Check my risk",
-    ":material/hub: Who is most at risk?",
-    ":material/groups: 4 health types",
-    ":material/verified: How accurate is this?",
+    ":material/hub: Who's at risk?",
+    ":material/groups: Health types",
+    ":material/verified: Accuracy",
 ])
 
 # ---------------------------------------------------------------------------
@@ -509,8 +545,8 @@ with tab_screen:
         if "units" not in st.session_state:
             st.session_state["units"] = "metric" if PH else "imperial"
         units = st.segmented_control("Units", ["imperial", "metric"], key="units", required=True,
-                                     format_func={"imperial": "Feet, inches, pounds",
-                                                  "metric": "Centimeters, kilograms"}.get)
+                                     format_func={"imperial": "Feet & pounds",
+                                                  "metric": "Centimeters & kilos"}.get)
         metric = units == "metric"
         b1, b2, b3 = st.columns(3, gap="medium")
         if metric:
@@ -522,7 +558,7 @@ with tab_screen:
                                        key=f"wa_cm_{PH}")
         else:
             with b1:
-                f_, i_ = st.columns(2, gap="small")
+                f_, i_ = st.container(key="pair_height").columns(2, gap="small")
                 ft = f_.number_input("Height (feet)", 4, 7, 5, key=f"h_ft_{PH}")
                 inch = i_.number_input("and inches", 0, 11, 3 if PH else 7, key=f"h_in_{PH}")
             height_cm = (ft * 12 + inch) * CM_PER_IN
@@ -541,7 +577,7 @@ with tab_screen:
         knows_bp = st.radio("Do you know a recent blood pressure reading?",
                             ["Yes", "No, skip this"], horizontal=True, key="knows_bp") == "Yes"
         if knows_bp:
-            p1, p2, _ = st.columns([1, 1, 1], gap="medium")
+            p1, p2, _ = st.container(key="pair_bp").columns([1, 1, 1], gap="medium")
             sbp = p1.number_input("Top number", 80, 220, 122, key="sbp",
                                   help="The larger number, for example the 120 in 120/80.")
             dbp = p2.number_input("Bottom number", 40, 140, 76, key="dbp",
@@ -960,7 +996,7 @@ with tab_perf:
     with st.container(border=True):
         section("Out of 100 such pairs, how many does it get right?", "target")
         comp = pd.DataFrame({
-            "method": ["This tool", "Simple points checklist (age, sex, weight, blood pressure)", "Guessing"],
+            "method": ["This tool", "Simple checklist", "Guessing"],
             "right": [auc_d * 100, auc_ada * 100, 50.0],
         })
         bars = alt.Chart(comp).mark_bar(cornerRadiusEnd=4, height=26).encode(
@@ -969,12 +1005,13 @@ with tab_perf:
             x=alt.X("right:Q", title="Right out of 100", scale=alt.Scale(domain=[0, 100]),
                     axis=alt.Axis(values=[0, 25, 50, 75, 100], labelFontSize=13, titleFontSize=13)),
             y=alt.Y("method:N", sort=list(comp["method"]), title=None,
-                    axis=alt.Axis(labelLimit=420, labelFontSize=13, labelPadding=8)),
+                    axis=alt.Axis(labelLimit=140, labelFontSize=13, labelPadding=8)),
             tooltip=[alt.Tooltip("method:N", title="Method"), alt.Tooltip("right:Q", format=".0f", title="Right out of 100")])
         text = bars.mark_text(align="left", dx=6, fontSize=14, fontWeight="bold").encode(
             text=alt.Text("right:Q", format=".0f"), color=alt.value(VALUE_INK))
         st.altair_chart((bars + text).properties(height=alt.Step(44)), width="stretch")
-        st.caption(f"For borderline-high blood sugar (prediabetes) it is harder: about {auc_g * 100:.0f} out of 100.")
+        st.caption(f"The simple checklist gives points for age, sex, weight and blood pressure. For borderline-high "
+                   f"blood sugar (prediabetes) the tool is right about {auc_g * 100:.0f} times out of 100.")
 
     if subgroup_perf is not None:
         with st.container(border=True):
@@ -1005,10 +1042,10 @@ with tab_perf:
             section("Do the usual weight limits miss Asians with diabetes?", "ruler", ORANGE)
             bc = bmi_cutoffs.query("target == 'undx_diabetes'").copy()
             bc["group"] = bc["group"].replace({C.ASIAN_GROUP: "Asian (incl. Filipino)", "Non-Hispanic White": "White"})
-            names = {"BMI ≥ 25 (standard)": "Usual weight limit (BMI 25)",
-                     "BMI ≥ 23 (Asian)": "Asian weight limit (BMI 23)",
-                     "Waist ≥ 102/88 cm (standard)": "Usual waist limit (40 in men / 35 in women)",
-                     "Waist ≥ 90/80 cm (Asian)": "Asian waist limit (about 35 in men / 31 in women)"}
+            names = {"BMI ≥ 25 (standard)": "Usual BMI limit",
+                     "BMI ≥ 23 (Asian)": "Asian BMI limit",
+                     "Waist ≥ 102/88 cm (standard)": "Usual waist limit",
+                     "Waist ≥ 90/80 cm (Asian)": "Asian waist limit"}
             bc = bc[bc["rule"].isin(names)].assign(rule=lambda d: d["rule"].map(names),
                                                     caught=lambda d: d["sensitivity"] * 100)
             asian = bc[bc["group"].str.startswith("Asian")].set_index("rule")["caught"]
@@ -1018,21 +1055,23 @@ with tab_perf:
                         f'<b>{asian[names["Waist ≥ 90/80 cm (Asian)"]]:.0f}</b>. For White adults, the usual limits '
                         f'already catch almost everyone.</div>', unsafe_allow_html=True)
             gbars = alt.Chart(bc).mark_bar(cornerRadiusEnd=4, height=14).encode(
-                x=alt.X("caught:Q", title="Flagged out of every 100 with hidden diabetes",
+                x=alt.X("caught:Q", title="Flagged, out of 100",
                         scale=alt.Scale(domain=[0, 100]),
                         axis=alt.Axis(values=[0, 25, 50, 75, 100], labelFontSize=13, titleFontSize=13)),
                 y=alt.Y("rule:N", sort=list(names.values()), title=None,
-                        axis=alt.Axis(labelLimit=380, labelFontSize=13, labelPadding=8)),
+                        axis=alt.Axis(labelLimit=140, labelFontSize=13, labelPadding=8)),
                 yOffset=alt.YOffset("group:N", sort=["Asian (incl. Filipino)", "White"]),
                 color=alt.Color("group:N", scale=alt.Scale(domain=["Asian (incl. Filipino)", "White"],
                                                            range=[ORANGE, LILAC]),
-                                legend=alt.Legend(title=None, orient="top", labelFontSize=13)),
+                                legend=alt.Legend(title=None, orient="top", direction="horizontal", labelFontSize=13)),
                 tooltip=[alt.Tooltip("group:N", title="Group"), alt.Tooltip("rule:N", title="Limit"),
                          alt.Tooltip("caught:Q", format=".0f", title="Flagged out of 100")])
             gtext = gbars.mark_text(align="left", dx=5, fontSize=12, fontWeight="bold", color=VALUE_INK).encode(
                 text=alt.Text("caught:Q", format=".0f"), color=alt.value(VALUE_INK))
             st.altair_chart((gbars + gtext).properties(height=alt.Step(18)), width="stretch")
-            st.caption("Based on only 19 Asian adults with hidden diabetes, so the exact numbers are rough.")
+            st.caption("Usual limits: BMI 25, waist 40 in (102 cm) for men and 35 in (88 cm) for women. Asian limits: "
+                       "BMI 23, waist about 35 in (90 cm) for men and 31 in (80 cm) for women. Based on only 19 Asian "
+                       "adults with hidden diabetes, so the exact numbers are rough.")
 
     with st.expander("Details for the curious (the statistics)"):
         st.markdown("\"Right out of 100 pairs\" is the **ROC-AUC**, survey-weighted, from repeated 5-fold "
