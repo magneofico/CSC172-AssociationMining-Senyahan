@@ -1,0 +1,13 @@
+group,cases,median_bmi,share_bmi_under_25,share_bmi_under_23,target
+Non-Hispanic Asian,18,25.1,0.44772530069146804,0.32625482897394026,undx_diabetes
+Non-Hispanic Black,35,33.9,0.07316237879434413,0.07316237879434413,undx_diabetes
+Non-Hispanic White,121,34.0,0.06462642470163368,0.020470002042667662,undx_diabetes
+Other / Multiracial,12,34.9,0.057557600161120485,0.0,undx_diabetes
+Mexican American,24,35.1,0.0,0.0,undx_diabetes
+Other Hispanic,21,35.2,0.07250954462102269,0.0,undx_diabetes
+Non-Hispanic Asian,131,25.5,0.4561432365606343,0.28909200722075806,undx_dysglycemia
+Other / Multiracial,137,29.2,0.21450428491795695,0.10336058182089171,undx_dysglycemia
+Non-Hispanic White,1341,29.5,0.21201458660163083,0.10714387214759563,undx_dysglycemia
+Other Hispanic,233,30.2,0.1746417514691776,0.053097413441490056,undx_dysglycemia
+Mexican American,178,30.4,0.13317544923796648,0.028361409267608353,undx_dysglycemia
+Non-Hispanic Black,301,31.0,0.16286004564306272,0.08603978905528009,undx_dysglycemia
