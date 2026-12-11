@@ -1,0 +1,13 @@
+# Packages needed to run the Streamlit app (used by Streamlit Community Cloud).
+# Versions are pinned to match the environment that trained models/*.joblib,
+# because saved scikit-learn / XGBoost models only load reliably with the same versions.
+# Python 3.12.
+streamlit==1.68.0
+altair==6.4.0
+pandas==2.3.3
+numpy==2.3.5
+scikit-learn==1.8.0
+xgboost-cpu==3.1.2
+scipy==1.16.3
+matplotlib==3.10.8
+joblib==1.5.3

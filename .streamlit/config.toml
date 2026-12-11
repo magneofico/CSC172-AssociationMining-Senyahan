@@ -1,0 +1,22 @@
+[theme]
+baseRadius = "none"
+buttonRadius = "none"
+font = "sans serif"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#1E90FF"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f7f9"
+textColor = "#1c2430"
+borderColor = "#e6e9ed"
+
+[theme.dark]
+primaryColor = "#1E90FF"
+backgroundColor = "#121417"
+secondaryBackgroundColor = "#1b1f24"
+textColor = "#e8eaed"
+borderColor = "#2b3038"
+
+[browser]
+gatherUsageStats = false
